@@ -148,7 +148,7 @@ export default function ImportLeadsModal({
             type="file"
             accept=".csv,.xlsx,.xls"
             onChange={handleFile}
-            className="block w-full text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
+            className="block w-full text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
           />
         </label>
         {fileName && !fileError && (
@@ -201,7 +201,7 @@ export default function ImportLeadsModal({
             type="button"
             onClick={() => onImport(valid)}
             disabled={isSaving || valid.length === 0}
-            className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-300"
+            className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-gray-300"
           >
             {isSaving ? "Importing…" : `Import ${valid.length || ""} leads`}
           </button>

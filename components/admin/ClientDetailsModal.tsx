@@ -113,7 +113,7 @@ export default function ClientDetailsModal({
                 type="checkbox"
                 checked={form.isTemporary}
                 onChange={(e) => setForm((f) => ({ ...f, isTemporary: e.target.checked }))}
-                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-700 focus:ring-blue-500"
+                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-700 focus:ring-brand-500"
               />
               <span>
                 One-off client
@@ -139,7 +139,7 @@ export default function ClientDetailsModal({
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
             >
               {isSaving ? "Saving…" : isNew ? "Add client" : "Save"}
             </button>

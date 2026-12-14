@@ -44,7 +44,7 @@ export default function ShipmentFiltersBar({
             <button
               type="button"
               onClick={() => onChange(defaultShipmentFilters)}
-              className="text-xs font-medium text-slate-500 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+              className="text-xs font-medium text-slate-500 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
             >
               Reset
             </button>
@@ -52,7 +52,7 @@ export default function ShipmentFiltersBar({
           <button
             type="button"
             onClick={() => setExpanded((open) => !open)}
-            className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+            className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
             aria-expanded={expanded}
           >
             {expanded ? "Hide" : "Show"} filters
@@ -160,6 +160,7 @@ export default function ShipmentFiltersBar({
             >
             <option value="all">All statuses</option>
             <option value="pending">Pending approval</option>
+            <option value="preapproved">Pre-approved</option>
             <option value="flagged">Flagged only</option>
             <option value="approved">Approved only</option>
             </select>

@@ -57,8 +57,8 @@ export default function AdminDirectory({ initialTab, clients, suppliers }: Admin
               role="tab"
               aria-selected={isActive}
               onClick={() => selectTab(value)}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 ${
-                isActive ? "bg-white text-blue-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
+              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
+                isActive ? "bg-white text-brand-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
               }`}
             >
               {label}

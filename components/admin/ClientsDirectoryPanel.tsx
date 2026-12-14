@@ -66,7 +66,7 @@ export default function ClientsDirectoryPanel({ initialClients }: ClientsDirecto
         <button
           type="button"
           onClick={() => openModal(null)}
-          className="self-start rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 sm:self-auto"
+          className="self-start rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-800 sm:self-auto"
         >
           Add client
         </button>
@@ -101,7 +101,7 @@ export default function ClientsDirectoryPanel({ initialClients }: ClientsDirecto
                     <td className="px-4 py-3">
                       <Link
                         href={`/admin/clients/${client.id}`}
-                        className="font-semibold text-blue-700 hover:text-blue-800 hover:underline"
+                        className="font-semibold text-brand-700 hover:text-brand-800 hover:underline"
                       >
                         {client.legalName || client.name}
                       </Link>
@@ -126,7 +126,7 @@ export default function ClientsDirectoryPanel({ initialClients }: ClientsDirecto
                       <button
                         type="button"
                         onClick={() => openModal(client)}
-                        className="rounded-md px-2 py-1 text-sm font-medium text-blue-700 hover:bg-blue-50"
+                        className="rounded-md px-2 py-1 text-sm font-medium text-brand-700 hover:bg-brand-50"
                       >
                         Edit
                       </button>

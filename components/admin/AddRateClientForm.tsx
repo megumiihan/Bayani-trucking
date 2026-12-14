@@ -58,7 +58,7 @@ export default function AddRateClientForm({
         <button
           type="submit"
           disabled={isSaving}
-          className="w-full rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+          className="w-full rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
         >
           {isSaving ? "Adding…" : "Add client"}
         </button>

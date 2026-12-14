@@ -286,6 +286,24 @@ export function getExtraHelperPayoutForShipment(
   return getPayoutForRole(farthestRoute, "Extra Helper", client, distanceBand);
 }
 
+/**
+ * The extra helper's share exactly as getShipmentTotalPayout counts it, so a
+ * row's driver + helper + extra adds up to the total shown above the table.
+ */
+export function getShipmentExtraHelperPayout(shipment: Shipment): number {
+  if (shipment.driverPayout != null && shipment.helperPayout != null) {
+    return shipment.extraHelperPayout ?? 0;
+  }
+  return shipment.extraHelper
+    ? getPayoutForRole(
+        shipment.farthestRoute,
+        "Extra Helper",
+        shipment.client,
+        shipment.distanceBand
+      )
+    : 0;
+}
+
 export function getShipmentTotalPayout(shipment: Shipment): number {
   if (
     shipment.driverPayout != null &&
@@ -294,7 +312,7 @@ export function getShipmentTotalPayout(shipment: Shipment): number {
     return (
       shipment.driverPayout +
       shipment.helperPayout +
-      (shipment.extraHelperPayout ?? 0)
+      getShipmentExtraHelperPayout(shipment)
     );
   }
 
@@ -312,13 +330,5 @@ export function getShipmentTotalPayout(shipment: Shipment): number {
         shipment.distanceBand
       )
     : 0;
-  const extra = shipment.extraHelper
-    ? getPayoutForRole(
-        shipment.farthestRoute,
-        "Extra Helper",
-        shipment.client,
-        shipment.distanceBand
-      )
-    : 0;
-  return driver + helper + extra;
+  return driver + helper + getShipmentExtraHelperPayout(shipment);
 }

@@ -161,7 +161,7 @@ export default function SendEmailModal({
             <button
               type="submit"
               disabled={isSending || !emailConfigured}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-300"
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-gray-300"
             >
               {isSending ? "Sending…" : "Send email"}
             </button>

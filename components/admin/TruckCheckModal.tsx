@@ -167,7 +167,7 @@ export default function TruckCheckModal({
               <button
                 type="submit"
                 disabled={isSaving || unanswered > 0}
-                className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+                className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
               >
                 {isSaving ? "Saving…" : "Save check"}
               </button>

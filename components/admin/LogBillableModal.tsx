@@ -247,7 +247,7 @@ export default function LogBillableModal({
                 type="checkbox"
                 checked={vatDeduction}
                 onChange={(e) => setVatDeduction(e.target.checked)}
-                className="h-4 w-4 rounded border-gray-300 text-blue-700 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-gray-300 text-brand-700 focus:ring-brand-500"
               />
               VAT deduction
             </label>
@@ -256,7 +256,7 @@ export default function LogBillableModal({
                 type="checkbox"
                 checked={withholdingTaxDeduction}
                 onChange={(e) => setWithholdingTaxDeduction(e.target.checked)}
-                className="h-4 w-4 rounded border-gray-300 text-blue-700 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-gray-300 text-brand-700 focus:ring-brand-500"
               />
               Withholding tax deduction
             </label>
@@ -324,7 +324,7 @@ export default function LogBillableModal({
             <button
               type="submit"
               disabled={isSaving || !hasValidAmount}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-300"
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-gray-300"
             >
               {isSaving ? "Saving…" : isEditing ? "Save changes" : "Save billable"}
             </button>

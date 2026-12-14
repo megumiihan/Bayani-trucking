@@ -105,7 +105,7 @@ export default function AllLoginsModal({ isOpen, onClose }: AllLoginsModalProps)
                     <td className="py-2 pr-3">
                       <Link
                         href={`/admin/employees/${row.employeeId}`}
-                        className="font-medium text-blue-700 hover:underline"
+                        className="font-medium text-brand-700 hover:underline"
                       >
                         {row.name}
                       </Link>
@@ -129,7 +129,7 @@ export default function AllLoginsModal({ isOpen, onClose }: AllLoginsModalProps)
                           <button
                             type="button"
                             onClick={() => toggle(row.employeeId)}
-                            className="text-xs font-medium text-blue-700 hover:underline"
+                            className="text-xs font-medium text-brand-700 hover:underline"
                           >
                             {revealed.has(row.employeeId) ? "Hide" : "Show"}
                           </button>

@@ -169,7 +169,7 @@ export default function SearchableSelect({
                 onMouseEnter={() => setHighlightIndex(index)}
                 className={`cursor-pointer px-3 py-2 text-sm ${
                   index === highlightIndex
-                    ? "bg-blue-50 text-blue-800"
+                    ? "bg-brand-50 text-brand-800"
                     : value === option
                       ? "bg-gray-50 font-medium text-gray-900"
                       : "text-gray-700 hover:bg-gray-50"

@@ -231,9 +231,9 @@ export default function DestinationRatesPanel({
         {selectedRouteIds.size > 0 && (
           <form
             onSubmit={handleBulkSubmit}
-            className="border-b border-blue-100 bg-blue-50/60 px-5 py-4 sm:px-6"
+            className="border-b border-brand-100 bg-brand-50/60 px-5 py-4 sm:px-6"
           >
-            <p className="mb-3 text-sm font-medium text-blue-900">
+            <p className="mb-3 text-sm font-medium text-brand-900">
               Bulk update · {selectedRouteIds.size} selected
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
@@ -256,13 +256,13 @@ export default function DestinationRatesPanel({
                 <button
                   type="submit"
                   disabled={isBulkSaving}
-                  className="w-full rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+                  className="w-full rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
                 >
                   {isBulkSaving ? "Applying…" : "Apply to Selected"}
                 </button>
               </div>
             </div>
-            <p className="mt-2 text-xs text-blue-800/80">
+            <p className="mt-2 text-xs text-brand-800/80">
               Leave a field blank to keep the current rate for that column.
             </p>
             {bulkError && (
@@ -289,7 +289,7 @@ export default function DestinationRatesPanel({
                     checked={allVisibleSelected}
                     onChange={toggleSelectAll}
                     aria-label="Select all routes"
-                    className="rounded border-slate-300 text-blue-700 focus:ring-blue-500"
+                    className="rounded border-slate-300 text-brand-700 focus:ring-brand-500"
                   />
                 </th>
                 {["Route", "Distance", "Driver", "Helper", "Extra helper", ""].map(
@@ -323,7 +323,7 @@ export default function DestinationRatesPanel({
                     <tr
                       key={rate.id}
                       className={`transition-colors hover:bg-slate-50/80 ${
-                        isSelected ? "bg-blue-50/40" : ""
+                        isSelected ? "bg-brand-50/40" : ""
                       }`}
                     >
                       <td className="px-4 py-3 pl-6">
@@ -332,10 +332,10 @@ export default function DestinationRatesPanel({
                           checked={isSelected}
                           onChange={() => toggleRoute(rate.id)}
                           aria-label={`Select ${rate.routeName}`}
-                          className="rounded border-slate-300 text-blue-700 focus:ring-blue-500"
+                          className="rounded border-slate-300 text-brand-700 focus:ring-brand-500"
                         />
                       </td>
-                      <td className="px-4 py-3 font-medium text-blue-800">
+                      <td className="px-4 py-3 font-medium text-brand-800">
                         {rate.routeName}
                       </td>
                       <td className="px-4 py-3 text-slate-600">
@@ -425,7 +425,7 @@ function BulkRateInput({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-blue-900/80">
+      <span className="mb-1.5 block text-xs font-medium text-brand-900/80">
         {label}
       </span>
       <input

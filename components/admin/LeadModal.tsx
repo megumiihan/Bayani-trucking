@@ -262,7 +262,7 @@ export default function LeadModal({
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-300"
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-gray-300"
             >
               {isSaving ? "Saving…" : lead ? "Save changes" : "Add lead"}
             </button>

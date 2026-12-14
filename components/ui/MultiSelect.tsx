@@ -114,7 +114,7 @@ export default function MultiSelect({
                 type="checkbox"
                 checked={value.length === 0}
                 onChange={() => onChange([])}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-blue-700 focus-visible:ring-blue-500/40"
+                className="h-3.5 w-3.5 rounded border-slate-300 text-brand-700 focus-visible:ring-brand-500/40"
               />
               {allLabel}
             </label>
@@ -128,7 +128,7 @@ export default function MultiSelect({
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggle(option.id)}
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-blue-700 focus-visible:ring-blue-500/40"
+                    className="h-3.5 w-3.5 rounded border-slate-300 text-brand-700 focus-visible:ring-brand-500/40"
                   />
                   {option.label}
                 </label>

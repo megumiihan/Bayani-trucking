@@ -35,7 +35,7 @@ interface EmployeeRow {
 const VIEW_STORAGE_KEY = "employees-overview-view";
 
 const roleStyles: Record<Employee["role"], { header: string; badge: string }> = {
-  Driver: { header: "bg-blue-700", badge: "bg-blue-100 text-blue-800" },
+  Driver: { header: "bg-brand-700", badge: "bg-brand-100 text-brand-800" },
   Helper: { header: "bg-sky-500", badge: "bg-sky-100 text-sky-800" },
   Secretary: { header: "bg-violet-600", badge: "bg-violet-100 text-violet-800" },
 };
@@ -166,7 +166,7 @@ export default function AdminEmployeesOverview({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search employees…"
               aria-label="Search employees"
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:w-56"
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:w-56"
             />
             <ViewToggle view={view} onChange={changeView} />
             {showMoney && (
@@ -181,7 +181,7 @@ export default function AdminEmployeesOverview({
             <button
               type="button"
               onClick={() => setIsAddOpen(true)}
-              className="rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800"
+              className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800"
             >
               Add employee
             </button>
@@ -287,7 +287,7 @@ function EmployeeCard({
   return (
     <Link
       href={`/admin/employees/${employee.id}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      className="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
     >
       <div className={`relative h-20 ${active ? styles.header : inactiveHeader}`}>
         <span className="absolute left-2 top-1.5 text-[11px] font-bold uppercase text-white/90">
@@ -302,7 +302,7 @@ function EmployeeCard({
           size={80}
           className={`ring-4 ring-white ${active ? "" : "grayscale"}`}
         />
-        <p className="mt-3 line-clamp-2 text-sm font-semibold text-blue-700 group-hover:underline">
+        <p className="mt-3 line-clamp-2 text-sm font-semibold text-brand-700 group-hover:underline">
           {employee.name}
         </p>
         <div className="mt-1.5 flex flex-wrap justify-center gap-1">
@@ -404,7 +404,7 @@ function EmployeeTable({
                 <td className="whitespace-nowrap px-4 py-2.5">
                   <Link
                     href={`/admin/employees/${employee.id}`}
-                    className="text-sm font-medium text-blue-700 hover:text-blue-800 hover:underline"
+                    className="text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
                   >
                     {employee.name}
                   </Link>

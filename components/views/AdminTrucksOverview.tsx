@@ -103,7 +103,7 @@ export default function AdminTrucksOverview({ rows, config, canManage }: AdminTr
             <button
               type="button"
               onClick={() => setIsAddOpen(true)}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-800"
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-800"
             >
               + Add truck
             </button>
@@ -183,7 +183,7 @@ export default function AdminTrucksOverview({ rows, config, canManage }: AdminTr
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search plate, make, type…"
             aria-label="Search trucks"
-            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:w-64"
+            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:w-64"
           />
         </div>
 
@@ -230,7 +230,7 @@ export default function AdminTrucksOverview({ rows, config, canManage }: AdminTr
                       <td className="whitespace-nowrap px-4 py-2.5">
                         <Link
                           href={`/admin/trucks/${truck.id}`}
-                          className="text-sm font-semibold text-blue-700 hover:text-blue-800 hover:underline"
+                          className="text-sm font-semibold text-brand-700 hover:text-brand-800 hover:underline"
                         >
                           {truck.plateNumber}
                         </Link>

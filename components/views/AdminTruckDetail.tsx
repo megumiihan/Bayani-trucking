@@ -210,7 +210,7 @@ export default function AdminTruckDetail({
     <div>
       <Link
         href="/admin/trucks"
-        className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:text-blue-800"
+        className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800"
       >
         ← Back to Truck Overview
       </Link>
@@ -284,7 +284,7 @@ export default function AdminTruckDetail({
                 <button
                   type="button"
                   onClick={() => openRepair(null)}
-                  className="rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800"
                 >
                   Log repair / maintenance
                 </button>
@@ -372,7 +372,7 @@ export default function AdminTruckDetail({
                 )}
                 {checks.length > 1 && (
                   <details className="mt-3 text-sm">
-                    <summary className="cursor-pointer font-medium text-blue-700 hover:text-blue-800">
+                    <summary className="cursor-pointer font-medium text-brand-700 hover:text-brand-800">
                       Earlier checks ({checks.length - 1})
                     </summary>
                     <ul className="mt-2 divide-y divide-gray-100">
@@ -472,7 +472,7 @@ export default function AdminTruckDetail({
               ...(isAdminView
                 ? [
                     <span key="a" className="flex justify-end gap-3 text-xs">
-                      <button type="button" onClick={() => openRepair(repair)} className="font-medium text-blue-700 hover:underline">
+                      <button type="button" onClick={() => openRepair(repair)} className="font-medium text-brand-700 hover:underline">
                         Edit
                       </button>
                       <button type="button" onClick={() => handleDeleteRepair(repair)} className="text-gray-400 hover:text-red-600">
@@ -632,7 +632,7 @@ function TruckProfileCard({
 
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-700">Truck</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-700">Truck</p>
       <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">{truck.plateNumber}</h1>
       <p className="text-sm text-slate-500">
         {truck.make} {truck.yearModel} · {truck.truckType}
@@ -706,7 +706,7 @@ function TruckProfileCard({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="flex-1 rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                className="flex-1 rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
               >
                 {isSaving ? "Saving…" : "Save"}
               </button>
@@ -846,7 +846,7 @@ function CertificateField({ truck, canManage }: { truck: Truck; canManage: boole
             type="button"
             onClick={handleOpen}
             disabled={busy !== null}
-            className="min-w-0 truncate text-left text-sm font-medium text-blue-700 hover:underline disabled:opacity-50"
+            className="min-w-0 truncate text-left text-sm font-medium text-brand-700 hover:underline disabled:opacity-50"
             title={truck.certificateName ?? undefined}
           >
             {busy === "open" ? "Opening…" : truck.certificateName || "View certificate"}
@@ -879,7 +879,7 @@ function CertificateField({ truck, canManage }: { truck: Truck; canManage: boole
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy !== null}
-          className="mt-2 w-full rounded-lg border border-dashed border-gray-300 px-3 py-3 text-sm text-gray-600 hover:border-blue-400 hover:bg-blue-50/40 disabled:opacity-50"
+          className="mt-2 w-full rounded-lg border border-dashed border-gray-300 px-3 py-3 text-sm text-gray-600 hover:border-brand-400 hover:bg-brand-50/40 disabled:opacity-50"
         >
           {busy === "upload" ? "Uploading…" : "Upload certificate (PDF or photo)"}
         </button>
@@ -966,7 +966,7 @@ function DocumentsField({
                       onClick={() => handleOpen(key)}
                       disabled={busy !== null}
                       title={doc.fileName ?? undefined}
-                      className="font-medium text-blue-700 hover:underline disabled:opacity-50"
+                      className="font-medium text-brand-700 hover:underline disabled:opacity-50"
                     >
                       View
                     </button>

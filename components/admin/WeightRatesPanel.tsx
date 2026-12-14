@@ -152,7 +152,7 @@ export default function WeightRatesPanel({
                   const values = rateValues(rate);
                   return (
                     <tr key={rate.id} className="hover:bg-slate-50/80">
-                      <td className="px-4 py-3 text-blue-700">
+                      <td className="px-4 py-3 text-brand-700">
                         {rate.routeName}
                         {rate.distance ? (
                           <span className="mt-0.5 block text-xs text-slate-500">
@@ -490,7 +490,7 @@ function EditWeightRateModal({
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
             >
               {isSaving ? "Saving…" : "Save Rates"}
             </button>

@@ -7,7 +7,16 @@ export type DateDuration =
   | "this-month"
   | "custom";
 
-export type StatusFilter = "all" | "flagged" | "approved" | "pending";
+/**
+ * "pending" is every shipment not yet approved; "preapproved" is the subset a
+ * secretary has already pre-approved, ready for the admin's sign-off.
+ */
+export type StatusFilter =
+  | "all"
+  | "flagged"
+  | "approved"
+  | "pending"
+  | "preapproved";
 
 export type ExtraHelperFilter = "all" | "with-notes";
 
@@ -112,6 +121,30 @@ export function filterShipments(
   shipments: Shipment[],
   filters: ShipmentFilters
 ): Shipment[] {
+  return filterShipmentsInScope(shipments, filters).filter((shipment) =>
+    matchesStatus(shipment, filters.status)
+  );
+}
+
+function matchesStatus(shipment: Shipment, status: StatusFilter) {
+  if (status === "flagged") return Boolean(shipment.flagged);
+  if (status === "approved") return shipment.approved;
+  if (status === "pending") return !shipment.approved;
+  if (status === "preapproved") {
+    return !shipment.approved && Boolean(shipment.secretaryApproved);
+  }
+  return true;
+}
+
+/**
+ * Applies every filter except status: the date range, client, search and
+ * extra-helper scope. The dashboard's to-do counts and payout total are
+ * measured against this scope, so they stay put while a status is selected.
+ */
+export function filterShipmentsInScope(
+  shipments: Shipment[],
+  filters: ShipmentFilters
+): Shipment[] {
   return shipments.filter((shipment) => {
     if (filters.client !== "all" && shipment.client !== filters.client) {
       return false;
@@ -135,10 +168,6 @@ export function filterShipments(
       return false;
     }
 
-    if (filters.status === "flagged" && !shipment.flagged) return false;
-    if (filters.status === "approved" && !shipment.approved) return false;
-    if (filters.status === "pending" && shipment.approved) return false;
-
     if (!matchesSearch(shipment, filters.search)) return false;
 
     return true;
@@ -156,7 +185,13 @@ const DATE_DURATIONS: DateDuration[] = [
   "this-month",
   "custom",
 ];
-const STATUS_FILTERS: StatusFilter[] = ["all", "flagged", "approved", "pending"];
+const STATUS_FILTERS: StatusFilter[] = [
+  "all",
+  "flagged",
+  "approved",
+  "pending",
+  "preapproved",
+];
 const EXTRA_HELPER_FILTERS: ExtraHelperFilter[] = ["all", "with-notes"];
 
 function parseEnum<T extends string>(
@@ -213,7 +248,20 @@ const STATUS_LABELS: Record<StatusFilter, string> = {
   flagged: "Flagged",
   approved: "Approved",
   pending: "Pending approval",
+  preapproved: "Pre-approved",
 };
+
+/** Plain-language name of the date range, e.g. "this week" or "Dec 1 – Dec 14". */
+export function describeDateRange(filters: ShipmentFilters): string {
+  if (filters.dateDuration !== "custom") {
+    return DATE_DURATION_LABELS[filters.dateDuration].toLowerCase();
+  }
+  const { customStartDate: from, customEndDate: to } = filters;
+  if (from && to) return `${from} – ${to}`;
+  if (from) return `from ${from}`;
+  if (to) return `up to ${to}`;
+  return "custom range";
+}
 
 export function hasActiveFilters(filters: ShipmentFilters): boolean {
   return (

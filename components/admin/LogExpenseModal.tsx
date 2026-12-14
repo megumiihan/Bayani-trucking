@@ -331,7 +331,7 @@ export default function LogExpenseModal({
                 type="checkbox"
                 checked={reimbursed}
                 onChange={(e) => setReimbursed(e.target.checked)}
-                className="h-4 w-4 rounded border-gray-300 text-blue-700 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-gray-300 text-brand-700 focus:ring-brand-500"
               />
               Reimbursed
             </label>
@@ -340,7 +340,7 @@ export default function LogExpenseModal({
                 type="checkbox"
                 checked={credit}
                 onChange={(e) => setCredit(e.target.checked)}
-                className="h-4 w-4 rounded border-gray-300 text-blue-700 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-gray-300 text-brand-700 focus:ring-brand-500"
               />
               Credit
             </label>
@@ -380,7 +380,7 @@ export default function LogExpenseModal({
             <button
               type="submit"
               disabled={isSaving || !Number.isFinite(parsedAmount) || parsedAmount <= 0}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-300"
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-gray-300"
             >
               {isSaving ? "Saving…" : isEditing ? "Save changes" : "Save expense"}
             </button>

@@ -14,7 +14,9 @@
     "db:rls": "npx tsx scripts/apply-rls.ts",
     "db:storage": "npx tsx --env-file=.env scripts/setup-storage.ts",
     "db:clients": "npx tsx --env-file=.env scripts/sync-client-details.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
@@ -24,7 +26,8 @@
     "nodemailer": "^10.6.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "xlsx-js-style": "^1.2.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
@@ -38,7 +41,8 @@
     "prisma": "^6.19.3",
     "tailwindcss": "^4.1.11",
     "tsx": "^4.20.3",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.7"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"
