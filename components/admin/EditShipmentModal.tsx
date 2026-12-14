@@ -230,10 +230,8 @@ export default function EditShipmentModal({
     drivers,
     employees.find((employee) => employee.name === form.driver)
   );
-  const helpersIncludeDrivers = usesWeightRates || usesDestinationRates;
-  const helperPool = helpersIncludeDrivers ? [...helpers, ...drivers] : helpers;
   const helperOptions = includeCurrent(
-    helperPool,
+    [...helpers, ...drivers],
     employees.find((employee) => employee.name === form.helper)
   );
 
@@ -480,7 +478,7 @@ export default function EditShipmentModal({
                   <option value="">Not applicable</option>
                   {helperOptions.map((helper) => (
                     <option key={helper.id} value={helper.name}>
-                      {helpersIncludeDrivers && helper.role === "Driver"
+                      {helper.role === "Driver"
                         ? `${helper.name} (driver)`
                         : helper.name}
                     </option>
@@ -507,7 +505,7 @@ export default function EditShipmentModal({
                       updateField("extraHelperNote", "");
                     }
                   }}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-gray-300 text-brand-600 focus:ring-brand-500"
                 />
               </label>
 
@@ -627,7 +625,7 @@ export default function EditShipmentModal({
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-300"
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-gray-300"
             >
               {isSaving ? "Saving…" : "Save Changes"}
             </button>

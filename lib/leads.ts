@@ -22,7 +22,7 @@ export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
 };
 
 export const LEAD_STATUS_STYLES: Record<LeadStatus, string> = {
-  NEW: "bg-blue-100 text-blue-800",
+  NEW: "bg-brand-100 text-brand-800",
   CONTACTED: "bg-slate-100 text-slate-700",
   INTERESTED: "bg-amber-100 text-amber-800",
   QUOTED: "bg-violet-100 text-violet-800",

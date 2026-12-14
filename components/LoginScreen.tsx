@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "@/lib/actions/auth";
@@ -40,13 +41,18 @@ export default function LoginScreen() {
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-700 text-xl font-bold text-white shadow-lg">
-            BT
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-            Bayani Trucking
+          <h1>
+            <Image
+              src="/brand/bayani-logo.webp"
+              alt="Bayani Trucking Services"
+              width={240}
+              height={209}
+              priority
+              className="mx-auto h-auto w-48 sm:w-60"
+            />
           </h1>
-          <p className="mt-2 text-sm text-gray-500">Sign in to continue</p>
+          <div aria-hidden="true" className="road-rule mx-auto mt-6 w-16" />
+          <p className="mt-4 text-sm text-gray-600">Sign in to continue</p>
         </div>
 
         <form
@@ -105,7 +111,7 @@ export default function LoginScreen() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 disabled:cursor-not-allowed disabled:bg-gray-300"
+            className="w-full rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:bg-gray-300"
           >
             {isSubmitting ? "Signing in…" : "Sign in"}
           </button>

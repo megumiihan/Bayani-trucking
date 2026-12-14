@@ -13,14 +13,12 @@ export default function PageHeader({
 }: PageHeaderProps) {
   return (
     <div className="mb-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-700">
-        Operations
-      </p>
-      <div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-balance text-3xl font-bold tracking-tight text-slate-900">
             {title}
           </h1>
+          <div aria-hidden="true" className="road-rule mt-3 w-14" />
           {description && (
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">
               {description}

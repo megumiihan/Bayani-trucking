@@ -360,7 +360,7 @@ export default function AdminEmployeeDetail({
     <div>
       <Link
         href="/admin/employees"
-        className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:text-blue-800"
+        className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800"
       >
         ← Back to Employee Overview
       </Link>
@@ -484,7 +484,7 @@ export default function AdminEmployeeDetail({
                   <button
                     type="submit"
                     disabled={isSavingDetails}
-                    className="flex-1 rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                    className="flex-1 rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
                   >
                     {isSavingDetails ? "Saving…" : "Save"}
                   </button>
@@ -527,7 +527,7 @@ export default function AdminEmployeeDetail({
                           type="button"
                           onClick={handleSaveRole}
                           disabled={isSavingRole}
-                          className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                          className="rounded-md bg-brand-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-brand-700 disabled:opacity-50"
                         >
                           {isSavingRole ? "Saving…" : "Save role"}
                         </button>
@@ -652,7 +652,7 @@ export default function AdminEmployeeDetail({
                   setIsDirty(true);
                   setSaveError(null);
                 }}
-                className="min-h-[4.5rem] w-full flex-1 resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                className="min-h-[4.5rem] w-full flex-1 resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
             </label>
             {saveError && <p className="mt-2 text-sm text-red-600">{saveError}</p>}
@@ -661,7 +661,7 @@ export default function AdminEmployeeDetail({
                 type="button"
                 onClick={handleSaveRemarks}
                 disabled={isSavingRemarks}
-                className="mt-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+                className="mt-2 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
               >
                 {isSavingRemarks ? "Saving…" : "Save Remarks"}
               </button>
@@ -730,7 +730,7 @@ export default function AdminEmployeeDetail({
                 setEditingPayment(null);
                 setIsPayoutOpen(true);
               }}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
             >
               Payout
             </button>
@@ -875,7 +875,7 @@ function LedgerRow({
               <Link
                 href={`/?search=${encodeURIComponent(row.shipmentNumber || "")}`}
                 title="View & inspect this shipment on the shipments page"
-                className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-blue-700 hover:text-blue-900 hover:underline"
+                className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-brand-700 hover:text-brand-900 hover:underline"
               >
                 <span>{row.shipmentNumber}</span>
                 <svg
@@ -946,7 +946,7 @@ function LedgerRow({
           <button
             type="button"
             onClick={() => onEditPayment(row.paymentId!)}
-            className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             Edit
           </button>
@@ -1048,7 +1048,7 @@ function SummaryBlock({
   if (!showMoney) {
     return (
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-        <SummaryStat label="Shipments" value={String(shipments)} accent="bg-blue-500" />
+        <SummaryStat label="Shipments" value={String(shipments)} accent="bg-brand-500" />
         <SummaryStat
           label="Approved"
           value={String(approvedShipments ?? 0)}
@@ -1066,7 +1066,7 @@ function SummaryBlock({
   return (
     <div>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-        <SummaryStat label="Shipments" value={String(shipments)} accent="bg-blue-500" />
+        <SummaryStat label="Shipments" value={String(shipments)} accent="bg-brand-500" />
         <SummaryStat
           label="Earned (approved)"
           value={formatCurrency(earned)}

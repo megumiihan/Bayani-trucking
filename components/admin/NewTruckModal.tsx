@@ -195,7 +195,7 @@ export default function NewTruckModal({ isOpen, onClose, onCreated }: NewTruckMo
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
             >
               {isSaving ? "Saving…" : "Add truck"}
             </button>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRole, type ViewRole } from "@/context/RoleContext";
 import { signOut } from "@/lib/actions/auth";
+import BrandLockup from "@/components/ui/BrandLockup";
 
 export const navLinks = {
   employee: [
@@ -52,15 +53,9 @@ export default function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href={role === "employee" ? "/employee/shipments/new" : "/"}
-          className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+          className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-700 to-blue-900 text-sm font-bold text-white shadow-sm">
-            BT
-          </div>
-          <div className="leading-tight">
-            <p className="text-sm font-bold text-slate-900">Bayani Trucking</p>
-            <p className="hidden text-xs text-slate-500 sm:block">Fleet operations</p>
-          </div>
+          <BrandLockup />
         </Link>
 
         {/* Nav links */}
@@ -74,9 +69,9 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 ${
+                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
                   isActive
-                    ? "bg-blue-600 text-white shadow-sm"
+                    ? "bg-brand-600 text-white shadow-sm"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
@@ -114,9 +109,9 @@ export default function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 ${
+              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
                 isActive
-                  ? "bg-blue-600 text-white"
+                  ? "bg-brand-600 text-white"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >
@@ -157,11 +152,11 @@ export function RoleSwitcher({
             type="button"
             onClick={() => onChange(option.value)}
             aria-pressed={role === option.value}
-            className={`rounded-md py-1.5 text-xs font-medium transition-[color,background-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 ${
+            className={`rounded-md py-1.5 text-xs font-medium transition-[color,background-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
               stacked ? "flex-1 px-1.5" : "px-3"
             } ${
               role === option.value
-                ? "bg-white text-blue-700 shadow-sm"
+                ? "bg-white text-brand-700 shadow-sm"
                 : "text-gray-500 hover:text-gray-700"
             }`}
           >

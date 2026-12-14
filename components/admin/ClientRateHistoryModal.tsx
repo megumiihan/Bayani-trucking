@@ -243,7 +243,7 @@ function RateChange({
       <dd className="mt-0.5 font-mono tabular-nums text-slate-800">
         {formatValue(from)}
         <span className="mx-1 text-slate-400">→</span>
-        <span className={changed ? "font-semibold text-blue-700" : ""}>
+        <span className={changed ? "font-semibold text-brand-700" : ""}>
           {formatValue(to)}
         </span>
       </dd>

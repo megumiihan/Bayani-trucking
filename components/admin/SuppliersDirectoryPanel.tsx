@@ -70,7 +70,7 @@ export default function SuppliersDirectoryPanel({ initialSuppliers }: SuppliersD
         <button
           type="button"
           onClick={() => openModal(null)}
-          className="self-start rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 sm:self-auto"
+          className="self-start rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-800 sm:self-auto"
         >
           Add supplier
         </button>
@@ -112,7 +112,7 @@ export default function SuppliersDirectoryPanel({ initialSuppliers }: SuppliersD
                       <button
                         type="button"
                         onClick={() => openModal(supplier)}
-                        className="rounded-md px-2 py-1 text-sm font-medium text-blue-700 hover:bg-blue-50"
+                        className="rounded-md px-2 py-1 text-sm font-medium text-brand-700 hover:bg-brand-50"
                       >
                         Edit
                       </button>

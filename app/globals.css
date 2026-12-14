@@ -1,20 +1,122 @@
 @import "tailwindcss";
 
+/*
+ * Bayani Trucking Services brand system.
+ * Colors are sampled from the logo (public/brand/):
+ *   teal  #276776: the BAYANI letters. Leads all interactive UI (brand-*).
+ *   red   #b7272c: the oval disc and the dashed road line in the B (signal-*).
+ *   kraft #e1ccc1: the cream B. Tints the page ground (kraft-*).
+ *   maroon #5f2b30: "TRUCKING SERVICES". Brand tagline text (maroon-*).
+ * gray-* and slate-* are remapped to one warm neutral ramp, so the whole app
+ * shares the kraft undertone. Tailwind's red stays for errors and danger.
+ */
+@theme {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-brand-50: oklch(0.972 0.014 210);
+  --color-brand-100: oklch(0.937 0.03 210);
+  --color-brand-200: oklch(0.875 0.05 212);
+  --color-brand-300: oklch(0.785 0.07 213);
+  --color-brand-400: oklch(0.672 0.085 214);
+  --color-brand-500: oklch(0.575 0.09 215);
+  --color-brand-600: oklch(0.51 0.085 215);
+  --color-brand-700: oklch(0.455 0.077 216);
+  --color-brand-800: oklch(0.385 0.066 217);
+  --color-brand-900: oklch(0.31 0.053 218);
+  --color-brand-950: oklch(0.22 0.04 220);
+
+  --color-signal-100: oklch(0.93 0.035 22);
+  --color-signal-500: oklch(0.58 0.19 26);
+  --color-signal-600: oklch(0.52 0.18 25);
+  --color-signal-700: oklch(0.45 0.16 24);
+
+  --color-kraft-50: oklch(0.985 0.006 75);
+  --color-kraft-100: oklch(0.965 0.012 70);
+  --color-kraft-200: oklch(0.915 0.024 65);
+  --color-kraft-300: oklch(0.86 0.035 60);
+
+  --color-maroon-700: oklch(0.42 0.1 20);
+  --color-maroon-800: oklch(0.36 0.09 20);
+  --color-maroon-900: oklch(0.29 0.07 20);
+
+  --color-gray-50: oklch(0.982 0.004 75);
+  --color-gray-100: oklch(0.963 0.006 75);
+  --color-gray-200: oklch(0.92 0.008 70);
+  --color-gray-300: oklch(0.87 0.01 65);
+  --color-gray-400: oklch(0.71 0.012 60);
+  --color-gray-500: oklch(0.55 0.013 55);
+  --color-gray-600: oklch(0.45 0.013 50);
+  --color-gray-700: oklch(0.375 0.012 45);
+  --color-gray-800: oklch(0.28 0.011 40);
+  --color-gray-900: oklch(0.215 0.01 35);
+  --color-gray-950: oklch(0.15 0.008 30);
+
+  --color-slate-50: var(--color-gray-50);
+  --color-slate-100: var(--color-gray-100);
+  --color-slate-200: var(--color-gray-200);
+  --color-slate-300: var(--color-gray-300);
+  --color-slate-400: var(--color-gray-400);
+  --color-slate-500: var(--color-gray-500);
+  --color-slate-600: var(--color-gray-600);
+  --color-slate-700: var(--color-gray-700);
+  --color-slate-800: var(--color-gray-800);
+  --color-slate-900: var(--color-gray-900);
+  --color-slate-950: var(--color-gray-950);
+}
+
 :root {
-  --background: #f1f5f9;
-  --foreground: #0f172a;
+  --background: var(--color-kraft-50);
+  --foreground: var(--color-gray-900);
   --surface: #ffffff;
-  --brand: #1d4ed8;
-  --brand-dark: #1e3a8a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --ring: rgba(29, 78, 216, 0.25);
+  --brand: var(--color-brand-700);
+  --brand-dark: var(--color-brand-900);
+  --muted: var(--color-gray-500);
+  --border: var(--color-gray-200);
+  --ring: color-mix(in oklch, var(--color-brand-500) 30%, transparent);
+  color-scheme: light;
+  accent-color: var(--color-brand-700);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
+  caret-color: var(--color-brand-700);
+}
+
+::selection {
+  background: var(--color-brand-100);
+  color: var(--color-brand-950);
+}
+
+/* Money and counts line up in columns. */
+table,
+input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The dashed road line from inside the logo's "B". The app's one brand motif:
+ * a short rule under page titles and the divider under the sidebar lockup.
+ */
+.road-rule {
+  height: 3px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-signal-600) 0 10px,
+    transparent 10px 16px
+  );
+}
+
+/* Wordmark lettering for the BAYANI lockup: heavy, wide, italic, like the logo. */
+.wordmark {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: 112%;
+  letter-spacing: 0.01em;
 }
 
 @keyframes skeleton-pulse {
@@ -27,23 +129,47 @@ body {
   }
 }
 
+@keyframes status-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .skeleton {
   animation: skeleton-pulse 1.8s ease-in-out infinite;
-  background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 50%, #e2e8f0 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-gray-200) 0%,
+    var(--color-gray-100) 50%,
+    var(--color-gray-200) 100%
+  );
   background-size: 200% 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .skeleton {
     animation: none;
-    background: #e2e8f0;
+    background: var(--color-gray-200);
   }
 }
 
 .page-gradient {
   background:
-    radial-gradient(circle at top left, rgba(29, 78, 216, 0.06), transparent 42%),
-    radial-gradient(circle at top right, rgba(16, 185, 129, 0.05), transparent 38%),
+    radial-gradient(
+      circle at top left,
+      color-mix(in oklch, var(--color-brand-300) 14%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at top right,
+      color-mix(in oklch, var(--color-kraft-300) 30%, transparent),
+      transparent 40%
+    ),
     var(--background);
 }
 
@@ -51,6 +177,6 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 8px 24px rgba(15, 23, 42, 0.04);
+    0 1px 2px oklch(0.3 0.02 45 / 0.05),
+    0 8px 24px oklch(0.3 0.02 45 / 0.05);
 }

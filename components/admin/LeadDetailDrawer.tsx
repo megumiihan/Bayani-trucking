@@ -162,7 +162,7 @@ export default function LeadDetailDrawer({
               <Row
                 label="Phone"
                 value={
-                  <a href={`tel:${lead.phone}`} className="text-blue-700 hover:underline">
+                  <a href={`tel:${lead.phone}`} className="text-brand-700 hover:underline">
                     {lead.phone}
                   </a>
                 }
@@ -173,7 +173,7 @@ export default function LeadDetailDrawer({
               <Row
                 label="Website"
                 value={
-                  <a href={lead.website} target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">
+                  <a href={lead.website} target="_blank" rel="noreferrer" className="text-brand-700 hover:underline">
                     Open
                   </a>
                 }
@@ -183,7 +183,7 @@ export default function LeadDetailDrawer({
               <Row
                 label="Facebook"
                 value={
-                  <a href={lead.facebookUrl} target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">
+                  <a href={lead.facebookUrl} target="_blank" rel="noreferrer" className="text-brand-700 hover:underline">
                     Open page
                   </a>
                 }
@@ -203,7 +203,7 @@ export default function LeadDetailDrawer({
               onClick={() => onEmail(lead)}
               disabled={isBusy || blocked || !lead.email}
               title={blocked ? "This lead asked not to be contacted" : !lead.email ? "Add an email first" : undefined}
-              className="rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-300"
+              className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-gray-300"
             >
               Send email
             </button>
@@ -237,7 +237,7 @@ export default function LeadDetailDrawer({
                 type="button"
                 onClick={() => setKind(k)}
                 className={`rounded-full px-3 py-1 text-xs font-medium ${
-                  kind === k ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  kind === k ? "bg-brand-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
               >
                 {LEAD_ACTIVITY_LABELS[k]}

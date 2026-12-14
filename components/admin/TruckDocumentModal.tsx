@@ -135,7 +135,7 @@ export default function TruckDocumentModal({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={isSaving}
-              className="w-full truncate rounded-lg border border-dashed border-gray-300 px-3 py-3 text-left text-sm text-gray-600 hover:border-blue-400 hover:bg-blue-50/40 disabled:opacity-50"
+              className="w-full truncate rounded-lg border border-dashed border-gray-300 px-3 py-3 text-left text-sm text-gray-600 hover:border-brand-400 hover:bg-brand-50/40 disabled:opacity-50"
             >
               {file
                 ? file.name
@@ -159,7 +159,7 @@ export default function TruckDocumentModal({
             <button
               type="submit"
               disabled={isSaving || !dueDate}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
             >
               {isSaving ? "Saving…" : "Save"}
             </button>

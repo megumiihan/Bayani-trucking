@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Geist_Mono } from "next/font/google";
 import AppShell from "@/components/AppShell";
 import { RoleProvider } from "@/context/RoleContext";
 import { redirect } from "next/navigation";
 import { getAuthUserId, getSessionUser } from "@/lib/auth";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Archivo: a grotesque with a width axis, used wide and italic for the BAYANI wordmark.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["wdth"],
 });
 
 const geistMono = Geist_Mono({
@@ -17,8 +20,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Bayani Trucking",
-  description: "Delivery management system for Bayani Trucking",
+  title: "Bayani Trucking Services",
+  description: "Delivery management system for Bayani Trucking Services",
 };
 
 export default async function RootLayout({
@@ -37,7 +40,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased page-gradient`}
+        className={`${archivo.variable} ${geistMono.variable} min-h-screen antialiased page-gradient`}
       >
         {user ? (
           <RoleProvider

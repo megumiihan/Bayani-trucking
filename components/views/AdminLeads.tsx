@@ -297,7 +297,7 @@ export default function AdminLeads({
             <button
               type="button"
               onClick={openNewLead}
-              className="rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800"
+              className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800"
             >
               Add lead
             </button>
@@ -342,7 +342,7 @@ export default function AdminLeads({
             onClick={() => setTab(key)}
             className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
               tab === key
-                ? "border-blue-700 text-blue-800"
+                ? "border-brand-700 text-brand-800"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -358,7 +358,7 @@ export default function AdminLeads({
             <button
               type="button"
               onClick={() => openTemplate(null)}
-              className="rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800"
+              className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800"
             >
               New template
             </button>
@@ -379,7 +379,7 @@ export default function AdminLeads({
                     <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs text-slate-400">{t.body}</p>
                   </div>
                   <div className="flex shrink-0 gap-2">
-                    <button type="button" onClick={() => openTemplate(t)} className="text-sm text-blue-700 hover:underline">
+                    <button type="button" onClick={() => openTemplate(t)} className="text-sm text-brand-700 hover:underline">
                       Edit
                     </button>
                     <button type="button" onClick={() => handleDeleteTemplate(t)} className="text-sm text-red-600 hover:underline">
@@ -429,7 +429,7 @@ export default function AdminLeads({
           {hasFilters && (
             <div className="border-b border-slate-100 px-4 py-2 text-xs text-slate-500">
               Showing {visible.length} of {tab === "due" ? stats.due : leads.length}.{" "}
-              <button type="button" onClick={() => setFilters(NO_FILTERS)} className="text-blue-700 hover:underline">
+              <button type="button" onClick={() => setFilters(NO_FILTERS)} className="text-brand-700 hover:underline">
                 Clear filters
               </button>
             </div>
@@ -470,7 +470,7 @@ export default function AdminLeads({
                           <button
                             type="button"
                             onClick={() => openLead(lead)}
-                            className="text-left font-medium text-slate-900 hover:text-blue-700 hover:underline"
+                            className="text-left font-medium text-slate-900 hover:text-brand-700 hover:underline"
                           >
                             {lead.companyName}
                           </button>
@@ -483,7 +483,7 @@ export default function AdminLeads({
                           <p className="text-slate-800">{lead.contactPerson || "—"}</p>
                           <p className="text-xs text-slate-500">
                             {lead.phone ? (
-                              <a href={`tel:${lead.phone}`} className="hover:text-blue-700 hover:underline">
+                              <a href={`tel:${lead.phone}`} className="hover:text-brand-700 hover:underline">
                                 {lead.phone}
                               </a>
                             ) : null}
@@ -507,7 +507,7 @@ export default function AdminLeads({
                               type="button"
                               onClick={() => openEmail(lead)}
                               disabled={blocked || !lead.email}
-                              className="text-blue-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-300 disabled:no-underline"
+                              className="text-brand-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-300 disabled:no-underline"
                             >
                               Email
                             </button>

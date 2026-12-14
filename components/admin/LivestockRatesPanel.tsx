@@ -217,7 +217,7 @@ export default function LivestockRatesPanel({
           <button
             type="submit"
             disabled={isCreating}
-            className="w-full rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+            className="w-full rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
           >
             {isCreating ? "Adding…" : "Add client"}
           </button>
@@ -412,7 +412,7 @@ function LivestockRateRow({
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+            className="rounded-md bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50"
           >
             {isSaving ? "Saving…" : "Save"}
           </button>
@@ -431,4 +431,4 @@ function LivestockRateRow({
 }
 
 const inputClass =
-  "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20";
+  "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20";

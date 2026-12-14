@@ -135,7 +135,9 @@ export default function ShipmentInputForm({
   );
   const hasHelper = hasAssignedHelper(form.helper);
   const driverAsHelper = hasHelper && selectedHelper?.role === "Driver";
-  const helpersIncludeDrivers = usesWeightRates || usesDestinationRates;
+  // Outside Bounty (weight), a driver logged as the helper earns the driver rate.
+  const helperPaidAsDriver = driverAsHelper && !usesWeightRates;
+  const helperOptions = useMemo(() => [...helpers, ...drivers], [helpers, drivers]);
   const livestockRoutes = routes.filter(
     (route) => route.client === form.client
   );
@@ -169,7 +171,7 @@ export default function ShipmentInputForm({
     [form.client, form.farthestRoute, routes, usesDestinationRates]
   );
 
-  const payoutPreview = useMemo(() => {
+  const basePayoutPreview = useMemo(() => {
     if (usesLivestockRates && driverHeadRate != null && helperHeadRate != null) {
       return calculateLivestockPayout({
         pighead: Number(form.pigheadCount),
@@ -250,6 +252,11 @@ export default function ShipmentInputForm({
     driverAsHelper,
   ]);
 
+  const payoutPreview =
+    basePayoutPreview && helperPaidAsDriver
+      ? { ...basePayoutPreview, helperPayout: basePayoutPreview.driverPayout }
+      : basePayoutPreview;
+
   const updateField = <K extends keyof typeof form>(
     key: K,
     value: (typeof form)[K]
@@ -329,14 +336,7 @@ export default function ShipmentInputForm({
 
   return (
     <div>
-      <PageHeader
-        title="New Shipment"
-        description={
-          isAdmin
-            ? "Record a delivery and preview estimated driver and helper payouts."
-            : "Record a delivery."
-        }
-      />
+      <PageHeader title="New Shipment" />
 
       {errorMessage && (
         <div
@@ -384,9 +384,7 @@ export default function ShipmentInputForm({
               d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
             />
           </svg>
-          <span className="font-medium">
-            Shipment saved successfully and recorded in the database.
-          </span>
+          <span className="font-medium">Shipment saved.</span>
         </div>
       )}
 
@@ -530,7 +528,7 @@ export default function ShipmentInputForm({
               </Field>
 
               {usesWeightRates && (
-                <Field label="KG" required>
+                <Field label="Weight (kg)" required>
                   <select
                     required
                     value={form.weightKg}
@@ -545,7 +543,7 @@ export default function ShipmentInputForm({
                     </option>
                     {weightKgOptions.map((kg) => (
                       <option key={kg} value={kg}>
-                        {kg}
+                        {Number(kg).toLocaleString("en-PH")} kg
                       </option>
                     ))}
                   </select>
@@ -565,7 +563,7 @@ export default function ShipmentInputForm({
                     placeholder="e.g. 10000"
                     className={inputClass}
                   />
-                  <span className="mt-1 block text-xs text-gray-500">
+                  <span className="mt-1.5 block text-pretty text-xs leading-relaxed text-gray-500">
                     Full trip rate before the platform share. After{" "}
                     {fractionToPercentInput(selectedClient?.platformShare)}%
                     share: driver{" "}
@@ -592,6 +590,17 @@ export default function ShipmentInputForm({
                   />
                 </Field>
               )}
+
+              <Field label="Remarks" className="sm:col-span-2">
+                <textarea
+                  name="remarks"
+                  rows={3}
+                  placeholder="Optional notes about this delivery…"
+                  value={form.remarks}
+                  onChange={(e) => updateField("remarks", e.target.value)}
+                  className={inputClass}
+                />
+              </Field>
             </div>
           </FormSection>
 
@@ -620,31 +629,29 @@ export default function ShipmentInputForm({
                   className={inputClass}
                 >
                   <option value="">Not applicable</option>
-                  {(helpersIncludeDrivers ? [...helpers, ...drivers] : helpers).map(
-                    (helper) => (
-                      <option key={helper.id} value={helper.name}>
-                        {helpersIncludeDrivers && helper.role === "Driver"
-                          ? `${helper.name} (driver)`
-                          : helper.name}
-                      </option>
-                    )
-                  )}
+                  {helperOptions.map((helper) => (
+                    <option key={helper.id} value={helper.name}>
+                      {helper.role === "Driver"
+                        ? `${helper.name} (driver)`
+                        : helper.name}
+                    </option>
+                  ))}
                 </select>
                 {usesWeightRates && driverAsHelper && (
                   <span className="mt-1 block text-xs text-amber-700">
                     This helper is a driver. Payout uses the same-driver rate.
                   </span>
                 )}
-                {usesDestinationRates && driverAsHelper && (
-                  <span className="mt-1 block text-xs text-slate-600">
-                    This helper is a driver. Payout uses the helper rate.
+                {helperPaidAsDriver && (
+                  <span className="mt-1 block text-xs text-amber-700">
+                    This helper is a driver. Payout uses the driver rate.
                   </span>
                 )}
               </Field>
             </div>
 
-            <div className="mt-4 rounded-lg border border-gray-100 bg-gray-50 p-4">
-              <div className="flex items-center justify-between">
+            <div className="mt-5 border-t border-gray-100 pt-5">
+              <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-sm font-medium text-gray-900">Extra Helper</p>
                   <p className="text-xs text-gray-500">
@@ -698,23 +705,10 @@ export default function ShipmentInputForm({
             </div>
           </FormSection>
 
-          <FormSection title="Remarks">
-            <Field label="Remarks">
-              <textarea
-                name="remarks"
-                rows={3}
-                placeholder="Optional notes about this delivery…"
-                value={form.remarks}
-                onChange={(e) => updateField("remarks", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-          </FormSection>
-
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
             {isSubmitting && (
               <svg
@@ -744,38 +738,22 @@ export default function ShipmentInputForm({
 
         {isAdmin && (
         <aside className="lg:col-span-1">
-          <div className="sticky top-24 rounded-xl border border-blue-100 bg-blue-50 p-5 shadow-sm">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-blue-800">
-              Live Payout Preview
-            </h3>
-            <p className="mt-1 text-xs text-blue-600">
-              {usesLivestockRates
-                ? `${form.client} livestock · base + heads × per-head rate`
-                : usesWeightRates
-                  ? `${form.client} weight · destination + kg${driverAsHelper ? " · driver as helper" : ""}`
-                  : usesPlatformRates
-                    ? `${form.client} platform · rate after share × crew percent`
-                    : usesDestinationRates
-                      ? `${form.client} destination-based rates`
-                      : selectedClient
-                        ? `${getCalculationTypeLabel(selectedClient.calculationType)} calculation — preview coming soon`
-                        : "Select a client to preview payouts"}
-            </p>
+          <div className="sticky top-24 rounded-xl border border-brand-100 bg-brand-50 p-5 shadow-sm">
+            <h2 className="text-base font-semibold text-brand-900">
+              Payout preview
+            </h2>
 
             {payoutPreview ? (
-              <div className="mt-5 space-y-4">
-                <div className="rounded-lg bg-white p-4 shadow-sm">
-                  <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
-                    Client & Route
-                  </p>
-                  <p className="mt-1 font-semibold text-gray-900">
+              <div className="mt-4 space-y-4">
+                <div className="border-b border-brand-200 pb-4">
+                  <p className="font-semibold text-gray-900">
                     {form.client} · {form.farthestRoute}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="mt-0.5 text-xs text-brand-700">
                     {usesLivestockRates
                       ? `₱${driverBase} + ${form.pigheadCount || 0} × ₱${driverHeadRate ?? 0} driver · ₱${helperBase} + ${form.pigheadCount || 0} × ₱${helperHeadRate ?? 0} helper`
                       : usesWeightRates
-                        ? `${form.weightKg || "—"} kg${driverAsHelper ? " · same-driver rate" : ""}`
+                        ? `${form.weightKg ? Number(form.weightKg).toLocaleString("en-PH") : "—"} kg${driverAsHelper ? " · same-driver rate" : ""}`
                         : usesPlatformRates
                           ? `₱${form.platformRate || 0} − ${fractionToPercentInput(selectedClient?.platformShare)}% share · driver ${fractionToPercentInput(selectedClient?.platformDriverRate)}% · helper ${fractionToPercentInput(selectedClient?.platformHelperRate)}%`
                           : "Estimated rates — final payout may vary once distance is confirmed by operations"}
@@ -783,30 +761,28 @@ export default function ShipmentInputForm({
                 </div>
 
                 <PayoutRow
-                  label={form.driver ? `Driver — ${form.driver}` : "Driver Rate"}
+                  label={form.driver ? `Driver — ${form.driver}` : "Driver"}
                   amount={payoutPreview.driverPayout}
                 />
-                <PayoutRow
-                  label={
-                    form.helper
-                      ? `Helper — ${form.helper}`
-                      : "Helper — Not applicable"
-                  }
-                  amount={payoutPreview.helperPayout}
-                />
+                {(form.helper || payoutPreview.helperPayout > 0) && (
+                  <PayoutRow
+                    label={form.helper ? `Helper — ${form.helper}` : "Helper"}
+                    amount={payoutPreview.helperPayout}
+                  />
+                )}
 
                 {form.hasExtraHelper && (
                   <PayoutRow
                     label={
                       form.extraHelper
-                        ? `Extra Helper — ${form.extraHelper}`
-                        : "Extra Helper Rate"
+                        ? `Extra helper — ${form.extraHelper}`
+                        : "Extra helper"
                     }
                     amount={payoutPreview.extraHelperPayout}
                   />
                 )}
 
-                <div className="border-t border-blue-200 pt-4">
+                <div className="border-t border-brand-200 pt-4">
                   <PayoutRow
                     label="Total Crew Payout"
                     amount={
@@ -819,16 +795,18 @@ export default function ShipmentInputForm({
                 </div>
               </div>
             ) : (
-              <p className="mt-5 text-sm text-blue-700">
+              <p className="mt-2 text-pretty text-sm text-brand-700">
                 {usesLivestockRates
-                  ? "Select a farthest route and number of heads to preview livestock payouts."
+                  ? "Pick a farthest route and number of heads."
                   : usesWeightRates
-                    ? "Select a destination and kg tier to preview weight-based payouts."
+                    ? "Pick a destination and weight tier."
                     : usesPlatformRates
-                      ? "Enter a destination and platform rate to preview crew payouts."
+                      ? "Enter a destination and platform rate."
                       : usesDestinationRates
-                        ? "Select a client and farthest route to preview destination-based payouts."
-                        : "Payout preview for this client type will be available once its calculation logic is added."}
+                        ? "Pick a farthest route."
+                        : selectedClient
+                          ? `No payout preview for ${getCalculationTypeLabel(selectedClient.calculationType).toLowerCase()} clients.`
+                          : "Pick a client."}
               </p>
             )}
           </div>
@@ -869,7 +847,11 @@ function Field({
     <label className={`block ${className}`}>
       <span className="mb-1.5 block text-sm font-medium text-gray-700">
         {label}
-        {required && <span className="text-red-500"> *</span>}
+        {required && (
+          <span className="text-red-600" aria-hidden="true">
+            {" "}*
+          </span>
+        )}
       </span>
       {children}
     </label>
@@ -886,14 +868,14 @@ function PayoutRow({
   emphasized?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex items-baseline justify-between gap-3">
       <span
-        className={`text-sm ${emphasized ? "font-semibold text-gray-900" : "text-gray-600"}`}
+        className={`min-w-0 break-words text-sm ${emphasized ? "font-semibold text-gray-900" : "text-gray-600"}`}
       >
         {label}
       </span>
       <span
-        className={`font-mono tabular-nums ${emphasized ? "text-lg font-bold text-blue-800" : "font-semibold text-gray-900"}`}
+        className={`shrink-0 font-mono tabular-nums ${emphasized ? "text-lg font-bold text-brand-800" : "font-semibold text-gray-900"}`}
       >
         {formatCurrency(amount)}
       </span>
@@ -923,8 +905,8 @@ function ToggleSwitch({
           onChange(!checked);
         }
       }}
-      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 ${
-        checked ? "bg-blue-600" : "bg-gray-200"
+      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
+        checked ? "bg-brand-600" : "bg-gray-200"
       }`}
     >
       <span
@@ -935,3 +917,4 @@ function ToggleSwitch({
     </button>
   );
 }
+  

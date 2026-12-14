@@ -91,6 +91,14 @@ async function resolveEmployeeId(fullName: string): Promise<string | null> {
   return employee?.id ?? null;
 }
 
+async function isDriverEmployee(fullName: string): Promise<boolean> {
+  const employee = await prisma.employee.findFirst({
+    where: { fullName: fullName.trim() },
+    select: { role: true },
+  });
+  return employee?.role === "DRIVER" || employee?.role === "BOTH";
+}
+
 function buildRemarks(input: ShipmentFormInput): string | null {
   return trimOrNull(input.remarks);
 }
@@ -132,6 +140,18 @@ async function resolvePayout(input: {
   extraHelper?: string | null;
 }): Promise<ResolvedPayout> {
   const hasHelper = hasAssignedHelper(input.helper);
+
+  // Outside Bounty (weight), a driver logged as the helper earns the driver rate.
+  const helperIsDriver =
+    input.client.calcType !== "WEIGHT" && hasHelper
+      ? await isDriverEmployee(input.helper!)
+      : false;
+  const withDriverHelper = <
+    T extends { driverPayout: number; helperPayout: number },
+  >(
+    payout: T
+  ): T =>
+    helperIsDriver ? { ...payout, helperPayout: payout.driverPayout } : payout;
 
   if (input.client.calcType === "ANIMAL_HEADCOUNT") {
     const pigheadCount = parsePighead(input.pigheadCount);
@@ -175,12 +195,12 @@ async function resolvePayout(input: {
 
     return {
       ok: true,
-      payout,
+      payout: withDriverHelper(payout),
       distance: route.distance || null,
       pigheadCount,
       platformRate: null,
       weightKg: null,
-      isDriverAsHelper: false,
+      isDriverAsHelper: helperIsDriver,
     };
   }
 
@@ -294,12 +314,12 @@ async function resolvePayout(input: {
 
     return {
       ok: true,
-      payout,
+      payout: withDriverHelper(payout),
       distance: null,
       pigheadCount: null,
       platformRate,
       weightKg: null,
-      isDriverAsHelper: false,
+      isDriverAsHelper: helperIsDriver,
     };
   }
 
@@ -335,12 +355,12 @@ async function resolvePayout(input: {
 
     return {
       ok: true,
-      payout,
+      payout: withDriverHelper(payout),
       distance: route.distance || null,
       pigheadCount: null,
       platformRate: null,
       weightKg: null,
-      isDriverAsHelper: false,
+      isDriverAsHelper: helperIsDriver,
     };
   }
 
@@ -527,6 +547,40 @@ export async function approveShipments(
         error instanceof Error
           ? error.message
           : "An unexpected error occurred while approving shipments.",
+    };
+  }
+}
+
+/** Undo for a bulk approve: puts exactly these shipments back to pending. */
+export async function unapproveShipments(
+  ids: string[]
+): Promise<ApproveShipmentsResult> {
+  try {
+    await requireAdmin();
+
+    if (ids.length === 0) {
+      return { success: true, count: 0 };
+    }
+
+    const result = await prisma.shipmentLog.updateMany({
+      where: { id: { in: ids }, isApproved: true },
+      data: { isApproved: false },
+    });
+
+    revalidatePath("/");
+    revalidatePath("/employee/profile");
+    revalidatePath("/admin/employees");
+    revalidatePath("/admin/employees/[id]", "page");
+
+    return { success: true, count: result.count };
+  } catch (error) {
+    console.error("[unapproveShipments]", error);
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred while undoing the approval.",
     };
   }
 }

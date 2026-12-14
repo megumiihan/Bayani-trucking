@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useRole, type ViewRole } from "@/context/RoleContext";
 import { signOut } from "@/lib/actions/auth";
 import { isLinkActive, navLinks, RoleSwitcher } from "@/components/Navbar";
+import BrandLockup from "@/components/ui/BrandLockup";
 
 const STORAGE_KEY = "bt-admin-sidebar-collapsed";
 
@@ -96,24 +97,16 @@ export default function AdminSidebar({
     <div className="flex h-full flex-col">
       {/* Brand + toggle */}
       <div
-        className={`flex h-16 shrink-0 items-center border-b border-slate-200/80 ${
-          isCollapsed ? "justify-center px-2" : "justify-between px-4"
+        className={`flex h-16 shrink-0 items-center ${
+          isCollapsed ? "justify-center border-b border-slate-200/80 px-2" : "justify-between px-4"
         }`}
       >
         <Link
           href="/"
-          title="Bayani Trucking"
-          className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+          title="Bayani Trucking Services"
+          className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-700 to-blue-900 text-sm font-bold text-white shadow-sm">
-            BT
-          </div>
-          {!isCollapsed && (
-            <div className="leading-tight">
-              <p className="text-sm font-bold text-slate-900">Bayani Trucking</p>
-              <p className="text-xs text-slate-500">Fleet operations</p>
-            </div>
-          )}
+          <BrandLockup markOnly={isCollapsed} markHeight={isCollapsed ? 30 : 36} />
         </Link>
         {isMobile ? (
           <button
@@ -131,13 +124,15 @@ export default function AdminSidebar({
               onClick={onToggle}
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
-              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
             >
               <Icon d={CHEVRONS} className="h-4 w-4" />
             </button>
           )
         )}
       </div>
+
+      {!isCollapsed && <div aria-hidden="true" className="road-rule mx-4" />}
 
       {/* Links */}
       <nav className="flex-1 space-y-1 overflow-y-auto px-2 py-4">
@@ -147,7 +142,7 @@ export default function AdminSidebar({
             onClick={onToggle}
             aria-label="Expand sidebar"
             title="Expand sidebar"
-            className="mb-2 flex w-full justify-center rounded-lg p-2.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+            className="mb-2 flex w-full justify-center rounded-lg p-2.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           >
             <Icon d={CHEVRONS} className="h-4 w-4 rotate-180" />
           </button>
@@ -160,11 +155,11 @@ export default function AdminSidebar({
               href={link.href}
               title={isCollapsed ? link.label : undefined}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 ${
+              className={`flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
                 isCollapsed ? "justify-center px-2" : "px-3"
               } ${
                 active
-                  ? "bg-blue-600 text-white shadow-sm"
+                  ? "bg-brand-600 text-white shadow-sm"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >
@@ -222,7 +217,7 @@ export default function AdminSidebar({
         >
           <Icon d={MENU} />
         </button>
-        <p className="text-sm font-bold text-slate-900">Bayani Trucking</p>
+        <BrandLockup markHeight={28} />
       </header>
 
       {/* Mobile drawer */}

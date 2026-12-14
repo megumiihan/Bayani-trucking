@@ -220,7 +220,7 @@ function RateChange({
             <span className="mx-1 text-slate-400">→</span>
           </>
         )}
-        <span className={changed ? "font-semibold text-blue-700" : ""}>
+        <span className={changed ? "font-semibold text-brand-700" : ""}>
           {formatCurrency(to)}
         </span>
       </dd>

@@ -13,16 +13,22 @@ import {
 import {
   getDriverPayoutForShipment,
   getHelperPayoutForShipment,
+  getShipmentExtraHelperPayout,
   getShipmentTotalPayout,
 } from "@/lib/payout";
+import { hasAssignedHelper } from "@/lib/calculations";
 import {
   defaultShipmentFilters,
+  describeDateRange,
   filterShipments,
+  filterShipmentsInScope,
   filtersToSearchParams,
+  getActiveFilterChips,
   getUniqueClients,
   hasActiveFilters,
   parseFiltersFromSearchParams,
   type ShipmentFilters,
+  type StatusFilter,
 } from "@/lib/shipmentFilters";
 import { exportShipmentsToExcel } from "@/lib/exportShipments";
 import {
@@ -31,6 +37,7 @@ import {
   deleteShipment,
   setShipmentApproval,
   toggleShipmentFlag,
+  unapproveShipments,
   updateShipment,
   type UpdateShipmentInput,
 } from "@/lib/actions/shipment";
@@ -39,13 +46,14 @@ import { getUserDisplayName } from "@/lib/mockUsers";
 import type { Truck } from "@/lib/trucks";
 import type { DestinationRouteRate } from "@/lib/rates";
 import ShipmentFiltersBar from "@/components/admin/ShipmentFiltersBar";
-import ShipmentRowActions from "@/components/admin/ShipmentRowActions";
+import ShipmentRowActions, { FlagIcon } from "@/components/admin/ShipmentRowActions";
 import DeleteShipmentModal from "@/components/admin/DeleteShipmentModal";
 import EditShipmentModal from "@/components/admin/EditShipmentModal";
+import ApproveAllModal from "@/components/admin/ApproveAllModal";
+import ApprovalQueueStrip from "@/components/admin/ApprovalQueueStrip";
+import ActionStatus, { useActionStatus } from "@/components/ui/ActionStatus";
 import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
-import PageHeader from "@/components/ui/PageHeader";
-import StatCard from "@/components/ui/StatCard";
 
 interface AdminMasterDashboardProps {
   initialShipments: Shipment[];
@@ -91,6 +99,9 @@ export default function AdminMasterDashboard({
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [flaggingId, setFlaggingId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [approveAllOpen, setApproveAllOpen] = useState(false);
+  const { message: statusMessage, show: showStatus, dismiss: dismissStatus } =
+    useActionStatus();
 
   useEffect(() => {
     setShipments(initialShipments);
@@ -99,6 +110,9 @@ export default function AdminMasterDashboard({
   useEffect(() => {
     setFilters(parseFiltersFromSearchParams(searchParams));
   }, [searchParams]);
+
+  const handleSelectStatus = (status: StatusFilter) =>
+    handleFiltersChange({ ...filters, status });
 
   const handleFiltersChange = (next: ShipmentFilters) => {
     setFilters(next);
@@ -114,77 +128,120 @@ export default function AdminMasterDashboard({
     return sortShipmentsByDateDesc(filtered);
   }, [shipments, filters]);
 
-  const totalPayouts = useMemo(
-    () =>
-      filteredShipments.reduce((sum, s) => sum + getShipmentTotalPayout(s), 0),
-    [filteredShipments]
+  // The to-do strip and payout figure measure the date range and scope
+  // filters, ignoring status, so picking "flagged" doesn't zero the others.
+  const scopedShipments = useMemo(
+    () => filterShipmentsInScope(shipments, filters),
+    [shipments, filters]
   );
 
-  const flaggedCount = useMemo(
-    () => filteredShipments.filter((s) => s.flagged).length,
-    [filteredShipments]
-  );
+  const queue = useMemo(() => {
+    let flagged = 0;
+    let awaiting = 0;
+    let preApproved = 0;
+    let payouts = 0;
+    for (const s of scopedShipments) {
+      if (s.flagged) flagged += 1;
+      if (!s.approved) {
+        awaiting += 1;
+        if (s.secretaryApproved) preApproved += 1;
+      }
+      payouts += getShipmentTotalPayout(s);
+    }
+    return { flagged, awaiting, preApproved, payouts };
+  }, [scopedShipments]);
 
-  const pendingApprovalCount = useMemo(
-    () => filteredShipments.filter((s) => !s.approved).length,
+  const pendingShipments = useMemo(
+    () => filteredShipments.filter((s) => !s.approved),
     [filteredShipments]
   );
+  const pendingApprovalCount = pendingShipments.length;
+
+  const scopeLabel = useMemo(() => {
+    const parts = getActiveFilterChips(filters, () => {}).map((chip) =>
+      chip.id === "duration" ? chip.label.replace(/^Date: /, "") : chip.label
+    );
+    if (filters.dateDuration === "all") parts.unshift("all time");
+    return parts.join(" · ");
+  }, [filters]);
+
+  const setApprovedLocally = (ids: string[], approved: boolean) => {
+    const idSet = new Set(ids);
+    setShipments((current) =>
+      current.map((entry) => (idSet.has(entry.id) ? { ...entry, approved } : entry))
+    );
+  };
 
   const handleToggleFlag = async (id: string) => {
     if (flaggingId) return;
+    const label = shipmentLabel(shipments.find((s) => s.id === id));
 
     setFlaggingId(id);
     const result = await toggleShipmentFlag(id);
     setFlaggingId(null);
 
-    if (result.success) {
-      setShipments((current) =>
-        current.map((shipment) =>
-          shipment.id === id ? withLogger(result.shipment, shipment) : shipment
-        )
-      );
+    if (!result.success) {
+      showStatus({
+        tone: "error",
+        text: `Couldn't change the flag on ${label}. ${result.error}`,
+        action: { label: "Retry", onClick: () => void handleToggleFlag(id) },
+      });
+      return;
     }
+
+    setShipments((current) =>
+      current.map((shipment) =>
+        shipment.id === id ? withLogger(result.shipment, shipment) : shipment
+      )
+    );
+    showStatus({
+      tone: "success",
+      text: result.shipment.flagged ? `Flagged ${label}.` : `Removed the flag from ${label}.`,
+    });
+  };
+
+  const setPreApproval = (id: string, next: boolean) => {
+    const label = shipmentLabel(shipments.find((s) => s.id === id));
+    const setLocal = (value: boolean) =>
+      setShipments((current) =>
+        current.map((entry) => (entry.id === id ? { ...entry, secretaryApproved: value } : entry))
+      );
+    setLocal(next);
+    void setShipmentSecretaryApproval([id], next).then((result) => {
+      if (!result.success) {
+        setLocal(!next);
+        showStatus({
+          tone: "error",
+          text: `Couldn't ${next ? "pre-approve" : "remove pre-approval from"} ${label}. ${result.error}`,
+          action: { label: "Retry", onClick: () => setPreApproval(id, next) },
+        });
+        return;
+      }
+      showStatus({
+        tone: "success",
+        text: next ? `Pre-approved ${label}.` : `Removed pre-approval from ${label}.`,
+      });
+    });
   };
 
   const handleTogglePreApproval = (id: string) => {
     const shipment = shipments.find((entry) => entry.id === id);
     if (!shipment || shipment.approved) return;
-    const next = !shipment.secretaryApproved;
-    const setFlag = (value: boolean) =>
-      setShipments((current) =>
-        current.map((entry) => (entry.id === id ? { ...entry, secretaryApproved: value } : entry))
-      );
-    setFlag(next);
-    void setShipmentSecretaryApproval([id], next).then((result) => {
-      if (!result.success) setFlag(!next);
-    });
+    setPreApproval(id, !shipment.secretaryApproved);
   };
 
-  const handleToggleApproval = (id: string) => {
-    let nextApproved = false;
-    let found = false;
+  const setApproval = (id: string, next: boolean) => {
+    const label = shipmentLabel(shipments.find((s) => s.id === id));
+    setApprovedLocally([id], next);
 
-    setShipments((current) => {
-      const shipment = current.find((entry) => entry.id === id);
-      if (!shipment) return current;
-
-      found = true;
-      nextApproved = !shipment.approved;
-
-      return current.map((entry) =>
-        entry.id === id ? { ...entry, approved: nextApproved } : entry
-      );
-    });
-
-    if (!found) return;
-
-    void setShipmentApproval(id, nextApproved).then((result) => {
+    void setShipmentApproval(id, next).then((result) => {
       if (!result.success) {
-        setShipments((current) =>
-          current.map((entry) =>
-            entry.id === id ? { ...entry, approved: !nextApproved } : entry
-          )
-        );
+        setApprovedLocally([id], !next);
+        showStatus({
+          tone: "error",
+          text: `Couldn't ${next ? "approve" : "unapprove"} ${label}. ${result.error}`,
+          action: { label: "Retry", onClick: () => setApproval(id, next) },
+        });
         return;
       }
 
@@ -193,33 +250,63 @@ export default function AdminMasterDashboard({
           entry.id === id ? withLogger(result.shipment, entry) : entry
         )
       );
+      showStatus({
+        tone: "success",
+        text: next ? `Approved ${label}.` : `Moved ${label} back to pending.`,
+      });
     });
   };
 
-  const handleApproveAll = () => {
-    const pendingIds = filteredShipments
-      .filter((shipment) => !shipment.approved)
-      .map((shipment) => shipment.id);
+  const handleToggleApproval = (id: string) => {
+    const shipment = shipments.find((entry) => entry.id === id);
+    if (!shipment) return;
+    setApproval(id, !shipment.approved);
+  };
 
-    if (pendingIds.length === 0) return;
-
-    setShipments((current) =>
-      current.map((entry) =>
-        pendingIds.includes(entry.id) ? { ...entry, approved: true } : entry
-      )
-    );
-
-    void approveShipments(pendingIds).then((result) => {
+  const undoBulkApprove = (ids: string[]) => {
+    setApprovedLocally(ids, false);
+    void unapproveShipments(ids).then((result) => {
       if (!result.success) {
-        setShipments((current) =>
-          current.map((entry) =>
-            pendingIds.includes(entry.id)
-              ? { ...entry, approved: false }
-              : entry
-          )
-        );
+        setApprovedLocally(ids, true);
+        showStatus({
+          tone: "error",
+          text: `Couldn't undo the approval. ${plural(ids.length, "shipment is", "shipments are")} still approved. ${result.error}`,
+          action: { label: "Retry", onClick: () => undoBulkApprove(ids) },
+        });
+        return;
       }
+      showStatus({
+        tone: "success",
+        text: `Undone. ${plural(ids.length, "shipment is", "shipments are")} pending again.`,
+      });
     });
+  };
+
+  const runBulkApprove = (ids: string[]) => {
+    if (ids.length === 0) return;
+    setApprovedLocally(ids, true);
+
+    void approveShipments(ids).then((result) => {
+      if (!result.success) {
+        setApprovedLocally(ids, false);
+        showStatus({
+          tone: "error",
+          text: `Couldn't approve ${plural(ids.length, "shipment", "shipments")}. Nothing was changed. ${result.error}`,
+          action: { label: "Retry", onClick: () => runBulkApprove(ids) },
+        });
+        return;
+      }
+      showStatus({
+        tone: "success",
+        text: `Approved ${plural(ids.length, "shipment", "shipments")}.`,
+        action: { label: "Undo", onClick: () => undoBulkApprove(ids) },
+      });
+    });
+  };
+
+  const handleConfirmApproveAll = (ids: string[]) => {
+    setApproveAllOpen(false);
+    runBulkApprove(ids);
   };
 
   const handleUpdateShipment = async (
@@ -261,7 +348,7 @@ export default function AdminMasterDashboard({
     if (isExporting || filteredShipments.length === 0) return;
     setIsExporting(true);
     try {
-      exportShipmentsToExcel(filteredShipments);
+      exportShipmentsToExcel(filteredShipments, employees);
     } finally {
       setIsExporting(false);
     }
@@ -278,69 +365,22 @@ export default function AdminMasterDashboard({
     );
   }
 
-  const showingFiltered = hasActiveFilters(filters);
-
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Master Dashboard"
-        description="Track fleet shipments, crew payouts, and flagged deliveries in one place."
-      />
+      <h1 className="sr-only">Master Dashboard</h1>
 
-      <div
-        className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${isAdminView ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}
-      >
-        <StatCard
-          label="Shipments"
-          value={String(filteredShipments.length)}
-          hint={
-            showingFiltered
-              ? `${shipments.length} total in database`
-              : "Matching current view"
-          }
-          accent="blue"
-          icon={
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
-            </svg>
-          }
-        />
-        {isAdminView && (
-        <StatCard
-          label="Total Payouts"
-          value={formatCurrency(totalPayouts)}
-          hint="Crew earnings in view"
-          accent="green"
-          icon={
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-            </svg>
-          }
-        />
-        )}
-        <StatCard
-          label="Flagged"
-          value={String(flaggedCount)}
-          hint="Needs review"
-          accent="amber"
-          icon={
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 3v1.5M3 21v-6m0 0 5.25-5.25M3 15h5.25M21 3v1.5M21 21v-6m0 0-5.25-5.25M21 15h-5.25M12 3v1.5M12 21v-6m0 0-5.25-5.25M12 15H6.75" />
-            </svg>
-          }
-        />
-        <StatCard
-          label="Pending approval"
-          value={String(pendingApprovalCount)}
-          hint="Awaiting admin sign-off"
-          accent="slate"
-          icon={
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-            </svg>
-          }
-        />
-      </div>
+      <ApprovalQueueStrip
+        mode={isAdminView ? "admin" : "secretary"}
+        flaggedCount={queue.flagged}
+        awaitingCount={queue.awaiting}
+        preApprovedCount={queue.preApproved}
+        activeStatus={filters.status}
+        onSelectStatus={handleSelectStatus}
+        scopeCount={scopedShipments.length}
+        totalPayouts={isAdminView ? queue.payouts : undefined}
+        rangeLabel={describeDateRange(filters)}
+        scopeNarrowed={hasActiveFilters({ ...filters, status: "all", dateDuration: "all" })}
+      />
 
       <ShipmentFiltersBar
         filters={filters}
@@ -359,17 +399,19 @@ export default function AdminMasterDashboard({
               {shipments.length === 1 ? "" : "s"} shown
             </p>
           </div>
+          <div className="flex flex-col gap-1.5 sm:items-end">
           <div className="flex flex-wrap items-center gap-2">
             {isAdminView && pendingApprovalCount > 0 && (
               <button
                 type="button"
-                onClick={handleApproveAll}
+                onClick={() => setApproveAllOpen(true)}
+                aria-haspopup="dialog"
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-sm transition-colors hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                 </svg>
-                Approve all ({pendingApprovalCount})
+                Approve all ({pendingApprovalCount})…
               </button>
             )}
             {isAdminView && (
@@ -377,6 +419,7 @@ export default function AdminMasterDashboard({
               type="button"
               onClick={handleExport}
               disabled={isExporting || filteredShipments.length === 0}
+              aria-describedby="export-includes"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 disabled:cursor-not-allowed disabled:bg-slate-300"
             >
               {isExporting ? (
@@ -395,6 +438,14 @@ export default function AdminMasterDashboard({
             </button>
             )}
           </div>
+          {isAdminView && (
+            <p id="export-includes" className="text-xs text-slate-500 sm:text-right">
+              Export includes a salary slip for each driver and helper
+              <span className="text-slate-400"> · </span>
+              {scopeLabel}
+            </p>
+          )}
+          </div>
         </div>
 
         {shipments.length === 0 ? (
@@ -409,7 +460,7 @@ export default function AdminMasterDashboard({
             action={
               <Link
                 href="/employee/shipments/new"
-                className="inline-flex rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800"
+                className="inline-flex rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-800"
               >
                 Record first shipment
               </Link>
@@ -509,8 +560,31 @@ export default function AdminMasterDashboard({
         }}
         onConfirm={handleDeleteShipment}
       />
+
+      {isAdminView && (
+        <ApproveAllModal
+          open={approveAllOpen}
+          pending={pendingShipments}
+          scopeLabel={scopeLabel}
+          onClose={() => setApproveAllOpen(false)}
+          onConfirm={handleConfirmApproveAll}
+        />
+      )}
+
+      <ActionStatus message={statusMessage} onDismiss={dismissStatus} />
     </div>
   );
+}
+
+function plural(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+/** How a single shipment is named in status messages. */
+function shipmentLabel(shipment: Shipment | undefined) {
+  return shipment?.shipmentNumber
+    ? `shipment ${shipment.shipmentNumber}`
+    : "the shipment";
 }
 
 function MasterTableRow({
@@ -542,15 +616,25 @@ function MasterTableRow({
     shipment.distanceBand,
     shipment
   );
+  const extraHelperRate = getShipmentExtraHelperPayout(shipment);
+  const hasHelper = hasAssignedHelper(shipment.helper);
+
+  // Row tint carries approval state: amber = flagged (flag wins),
+  // green = approved, grey = not approved yet (pending or pre-approved;
+  // the pill tells those two apart).
+  const status = shipment.approved
+    ? "approved"
+    : shipment.secretaryApproved
+      ? "preapproved"
+      : "pending";
+  const rowTone = shipment.flagged
+    ? "bg-amber-50/70 hover:bg-amber-50"
+    : status === "approved"
+      ? "bg-emerald-50/70 hover:bg-emerald-50"
+      : "bg-slate-100/70 hover:bg-slate-100";
 
   return (
-    <tr
-      className={`group transition-colors hover:bg-slate-50/80 ${
-        shipment.flagged
-          ? "border-l-4 border-l-amber-400 bg-amber-50/30"
-          : "border-l-4 border-l-transparent"
-      }`}
-    >
+    <tr className={`group transition-colors ${rowTone}`}>
       <td className="whitespace-nowrap px-4 py-3.5 first:pl-6">
         <ShipmentRowActions
           shipment={shipment}
@@ -571,17 +655,25 @@ function MasterTableRow({
       <td className="whitespace-nowrap px-4 py-3.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="font-medium text-slate-900">{shipment.client}</span>
-          {!shipment.approved &&
-            (shipment.secretaryApproved ? (
-              <Badge
-                label="Pre-approved"
-                className="border border-yellow-300 bg-yellow-100 text-yellow-800"
-              />
-            ) : (
-              <Badge label="Pending" className="bg-slate-100 text-slate-700" />
-            ))}
+          {status === "pending" && (
+            <StatusPill
+              label="Pending"
+              className="border-slate-300 bg-white text-slate-700"
+              dot="bg-slate-500"
+            />
+          )}
+          {status === "preapproved" && (
+            <StatusPill
+              label="Pre-approved"
+              className="border-yellow-300 bg-yellow-100 text-yellow-800"
+              dot="bg-yellow-500"
+            />
+          )}
           {shipment.flagged && (
-            <Badge label="Flagged" className="bg-amber-100 text-amber-800" />
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-100 px-2 py-0.5 text-[11px] font-semibold leading-5 text-amber-800">
+              <FlagIcon filled className="h-3 w-3" />
+              Flagged
+            </span>
           )}
         </div>
       </td>
@@ -609,25 +701,34 @@ function MasterTableRow({
       </td>
       <td className="px-4 py-3.5">
         <p className="font-medium text-slate-900">{shipment.driver}</p>
-        <p className="text-xs font-mono tabular-nums text-blue-700">
+        <p className="text-xs font-mono tabular-nums text-brand-700">
           {formatCurrency(driverRate)}
         </p>
       </td>
       <td className="px-4 py-3.5">
-        <p className="font-medium text-slate-900">
-          {shipment.helper || "—"}
-        </p>
-        <p className="text-xs font-mono tabular-nums text-emerald-700">
-          {formatCurrency(helperRate)}
-        </p>
+        {hasHelper ? (
+          <>
+            <p className="font-medium text-slate-900">{shipment.helper}</p>
+            <p className="text-xs font-mono tabular-nums text-emerald-700">
+              {formatCurrency(helperRate)}
+            </p>
+          </>
+        ) : (
+          <span className="text-slate-300" aria-label="No helper">—</span>
+        )}
       </td>
       <td className="px-4 py-3.5">
         {shipment.extraHelper ? (
-          <span title={shipment.extraHelperNote ?? undefined} className="inline-flex cursor-help">
-            <Badge label={shipment.extraHelper} className="bg-violet-100 text-violet-800" />
-          </span>
+          <>
+            <span title={shipment.extraHelperNote ?? undefined} className="inline-flex cursor-help">
+              <Badge label={shipment.extraHelper} className="bg-violet-100 text-violet-800" />
+            </span>
+            <p className="mt-0.5 text-xs font-mono tabular-nums text-violet-700">
+              {formatCurrency(extraHelperRate)}
+            </p>
+          </>
         ) : (
-          <span className="text-slate-300">—</span>
+          <span className="text-slate-300" aria-label="No extra helper">—</span>
         )}
       </td>
       <td className="whitespace-nowrap px-4 py-3.5 text-slate-700">
@@ -635,10 +736,47 @@ function MasterTableRow({
           {shipment.uploadedByName ?? getUserDisplayName(shipment.uploadedByUserId)}
         </p>
       </td>
-      <td className="max-w-[8rem] truncate px-4 py-3.5 text-slate-500" title={shipment.remarks || undefined}>
-        {shipment.remarks || "—"}
-      </td>
+      {shipment.flagged ? (
+        // A flagged row's Remarks is its reason: show all of it, wrapped.
+        <td className="min-w-[12rem] max-w-[18rem] px-4 py-3.5 last:pr-6">
+          {shipment.remarks?.trim() ? (
+            <p className="whitespace-pre-line break-words text-amber-900">
+              {shipment.remarks}
+            </p>
+          ) : (
+            <p className="text-xs text-amber-800">
+              No reason yet. Add one in Remarks with Edit.
+            </p>
+          )}
+        </td>
+      ) : (
+        <td
+          className="max-w-[8rem] truncate px-4 py-3.5 text-slate-500 last:pr-6"
+          title={shipment.remarks || undefined}
+        >
+          {shipment.remarks || "—"}
+        </td>
+      )}
     </tr>
+  );
+}
+
+function StatusPill({
+  label,
+  className,
+  dot,
+}: {
+  label: string;
+  className: string;
+  dot: string;
+}) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold leading-5 ${className}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden="true" />
+      {label}
+    </span>
   );
 }
 

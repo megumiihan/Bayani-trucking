@@ -24,7 +24,7 @@ export default function BillableRowActions({
       <ActionIconButton
         label={editLabel}
         onClick={onEdit}
-        className={`${baseButton} border-slate-200/80 text-slate-400 hover:border-blue-200 hover:bg-blue-50/60 hover:text-blue-600 focus-visible:ring-blue-300`}
+        className={`${baseButton} border-slate-200/80 text-slate-400 hover:border-brand-200 hover:bg-brand-50/60 hover:text-brand-600 focus-visible:ring-brand-300`}
       >
         <PencilIcon />
       </ActionIconButton>

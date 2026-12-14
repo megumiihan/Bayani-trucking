@@ -469,7 +469,7 @@ export function sortShipmentsByDateDesc(shipments: Shipment[]): Shipment[] {
 }
 
 export const tenureStatusColors: Record<TenureStatus, string> = {
-  new: "bg-blue-100 text-blue-800",
+  new: "bg-brand-100 text-brand-800",
   "6 months": "bg-green-100 text-green-800",
   inactive: "bg-gray-100 text-gray-600",
 };
@@ -484,7 +484,7 @@ export const shipmentRoleColors: Record<
   "Driver" | "Helper" | "Extra Helper",
   string
 > = {
-  Driver: "bg-blue-100 text-blue-800",
+  Driver: "bg-brand-100 text-brand-800",
   Helper: "bg-emerald-100 text-emerald-800",
   "Extra Helper": "bg-violet-100 text-violet-800",
 };

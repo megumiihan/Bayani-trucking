@@ -136,7 +136,7 @@ export default function EmployeeProfile({
           <select
             value={currentEmployee}
             onChange={(e) => setCurrentEmployee(e.target.value)}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
           >
             {employees
               .filter((e) => e.tenureStatus !== "inactive")
@@ -152,7 +152,7 @@ export default function EmployeeProfile({
       {/* Profile strip */}
       <div className="mb-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-lg font-bold text-blue-700">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-lg font-bold text-brand-700">
             {currentEmployee
               ? currentEmployee
                   .split(" ")
@@ -168,7 +168,7 @@ export default function EmployeeProfile({
             <div className="mt-1 flex flex-wrap items-center gap-2">
               {employeeRecord && (
                 <>
-                  <Badge label={employeeRecord.role} className="bg-blue-100 text-blue-800" />
+                  <Badge label={employeeRecord.role} className="bg-brand-100 text-brand-800" />
                   <Badge
                     label={employeeRecord.tenureStatus}
                     className={tenureStatusColors[employeeRecord.tenureStatus]}
@@ -314,7 +314,7 @@ function LedgerRow({
           className={
             isPayment
               ? "bg-emerald-100 text-emerald-800"
-              : "bg-blue-100 text-blue-800"
+              : "bg-brand-100 text-brand-800"
           }
         />
       </td>
@@ -371,7 +371,7 @@ function SummaryCard({
   accent?: "blue" | "green";
 }) {
   const accentMap = {
-    blue: "text-blue-700",
+    blue: "text-brand-700",
     green: "text-green-700",
   };
 
@@ -423,7 +423,7 @@ function HistoricalPayCard({
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-gray-100">
               <div
-                className="h-full rounded-full bg-blue-500 transition-all"
+                className="h-full rounded-full bg-brand-500 transition-all"
                 style={{ width: `${(month.total / maxTotal) * 100}%` }}
               />
             </div>
@@ -454,7 +454,7 @@ function FilterSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+        className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

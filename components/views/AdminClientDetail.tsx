@@ -55,7 +55,7 @@ export default function AdminClientDetail({ initialClient, billables, receipts }
     <div>
       <Link
         href={client.isTemporary ? "/admin/bookkeeping/directory" : "/admin/clients"}
-        className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:text-blue-800"
+        className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800"
       >
         ← Back to {client.isTemporary ? "Clients & suppliers" : "Client Overview"}
       </Link>
@@ -107,7 +107,7 @@ export default function AdminClientDetail({ initialClient, billables, receipts }
 
             <Link
               href="/admin/routes"
-              className="mt-5 block text-center text-xs font-medium text-blue-700 hover:underline"
+              className="mt-5 block text-center text-xs font-medium text-brand-700 hover:underline"
             >
               View rates on Routes &amp; Rates →
             </Link>
@@ -146,7 +146,7 @@ export default function AdminClientDetail({ initialClient, billables, receipts }
           </div>
 
           <div className="grid grid-cols-1 gap-5 px-6 py-5 sm:grid-cols-3">
-            <SummaryStat label="Billed (net of withholding)" value={formatCurrency(periodSummary.billed)} accent="bg-blue-500" />
+            <SummaryStat label="Billed (net of withholding)" value={formatCurrency(periodSummary.billed)} accent="bg-brand-500" />
             <SummaryStat label="Collected" value={formatCurrency(periodSummary.collected)} accent="bg-green-500" />
             <SummaryStat
               label="Outstanding today"
@@ -171,7 +171,7 @@ export default function AdminClientDetail({ initialClient, billables, receipts }
                   aria-selected={tab === opt.key}
                   onClick={() => setTab(opt.key)}
                   className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-                    tab === opt.key ? "bg-white text-blue-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                    tab === opt.key ? "bg-white text-brand-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   {opt.label}

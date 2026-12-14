@@ -99,7 +99,7 @@ export default function EmployeeLoginCard({
             onClick={handleCreate}
             disabled={busy !== null || !isActive}
             title={isActive ? undefined : "Mark the employee active first"}
-            className="rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-300"
+            className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-gray-300"
           >
             {busy === "create" ? "Creating…" : "Create login"}
           </button>
@@ -114,7 +114,7 @@ export default function EmployeeLoginCard({
           <button
             type="button"
             onClick={() => setJustIssued(false)}
-            className="text-sm font-medium text-blue-700 hover:underline"
+            className="text-sm font-medium text-brand-700 hover:underline"
           >
             Done
           </button>
@@ -144,7 +144,7 @@ export default function EmployeeLoginCard({
                     type="button"
                     onClick={handleShow}
                     disabled={busy !== null}
-                    className="text-xs font-medium text-blue-700 hover:underline disabled:opacity-50"
+                    className="text-xs font-medium text-brand-700 hover:underline disabled:opacity-50"
                   >
                     {busy === "show" ? "Loading…" : password ? "Hide" : "Show"}
                   </button>

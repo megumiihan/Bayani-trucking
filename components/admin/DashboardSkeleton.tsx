@@ -8,18 +8,16 @@ export default function DashboardSkeleton() {
         <Skeleton className="h-4 w-80 max-w-full" />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, index) => (
-          <div key={index} className="card-surface rounded-2xl p-5">
-            <div className="flex items-start justify-between">
-              <div className="flex-1 space-y-3">
-                <Skeleton className="h-3 w-24" />
-                <Skeleton className="h-8 w-28" />
-              </div>
-              <Skeleton className="h-11 w-11 rounded-xl" />
-            </div>
-          </div>
-        ))}
+      <div className="card-surface flex flex-col gap-2 rounded-2xl p-2 lg:flex-row">
+        <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <Skeleton key={index} className="h-11 rounded-xl sm:h-[3.25rem]" />
+          ))}
+        </div>
+        <div className="flex flex-col justify-center gap-1.5 px-4 py-2 lg:min-w-[15rem] lg:items-end">
+          <Skeleton className="h-4 w-36" />
+          <Skeleton className="h-3 w-28" />
+        </div>
       </div>
 
       <div className="card-surface rounded-2xl p-4">

@@ -21,9 +21,9 @@ interface MaintenanceSettingsProps {
 }
 
 const fieldClass =
-  "w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus-visible:border-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20";
+  "w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/20";
 const primaryButton =
-  "rounded-md bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50";
+  "rounded-md bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-800 disabled:opacity-50";
 const secondaryButton =
   "rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50";
 
@@ -148,7 +148,7 @@ function TypesPanel({
       <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
         {types.map((type) =>
           draft?.key === type.key ? (
-            <li key={type.key} className="bg-blue-50/40 p-3">
+            <li key={type.key} className="bg-brand-50/40 p-3">
               <TypeForm
                 draft={draft}
                 isRepair={type.key === REPAIR_TYPE_KEY}
@@ -184,7 +184,7 @@ function TypesPanel({
                 <button
                   type="button"
                   onClick={() => open(toTypeDraft(type))}
-                  className="font-medium text-blue-700 hover:underline"
+                  className="font-medium text-brand-700 hover:underline"
                 >
                   Edit
                 </button>
@@ -202,7 +202,7 @@ function TypesPanel({
           )
         )}
         {draft && draft.key === undefined && (
-          <li className="bg-blue-50/40 p-3">
+          <li className="bg-brand-50/40 p-3">
             <TypeForm
               draft={draft}
               isRepair={false}
@@ -379,7 +379,7 @@ function CheckItemsPanel({
         )}
         {items.map((item) =>
           editing?.key === item.key ? (
-            <li key={item.key} className="bg-blue-50/40 p-3">
+            <li key={item.key} className="bg-brand-50/40 p-3">
               <form onSubmit={saveEdit} className="space-y-2">
                 <input
                   autoFocus
@@ -431,7 +431,7 @@ function CheckItemsPanel({
                     setError(null);
                     setEditing({ key: item.key, label: item.label, reeferOnly: item.reeferOnly });
                   }}
-                  className="font-medium text-blue-700 hover:underline"
+                  className="font-medium text-brand-700 hover:underline"
                 >
                   Edit
                 </button>

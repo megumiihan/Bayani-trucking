@@ -235,7 +235,7 @@ export default function LogCollectionReceiptModal({
                   onClick={() =>
                     setSelectedIds(allSelected ? new Set() : new Set(openBillables.map((b) => b.id)))
                   }
-                  className="text-xs font-medium text-blue-700 hover:underline"
+                  className="text-xs font-medium text-brand-700 hover:underline"
                 >
                   {allSelected ? "Clear all" : "Select all"}
                 </button>
@@ -272,7 +272,7 @@ export default function LogCollectionReceiptModal({
                         <tr
                           key={b.id}
                           onClick={() => toggle(b.id)}
-                          className={`cursor-pointer ${checked ? "bg-blue-50" : "hover:bg-gray-50"}`}
+                          className={`cursor-pointer ${checked ? "bg-brand-50" : "hover:bg-gray-50"}`}
                         >
                           <td className="px-3 py-2">
                             <input
@@ -281,7 +281,7 @@ export default function LogCollectionReceiptModal({
                               onChange={() => toggle(b.id)}
                               onClick={(e) => e.stopPropagation()}
                               aria-label={`SI ${b.invoiceNo}`}
-                              className="h-4 w-4 rounded border-gray-300 text-blue-700 focus:ring-blue-500"
+                              className="h-4 w-4 rounded border-gray-300 text-brand-700 focus:ring-brand-500"
                             />
                           </td>
                           <td className="whitespace-nowrap px-3 py-2 font-medium text-gray-900">
@@ -409,7 +409,7 @@ export default function LogCollectionReceiptModal({
             <button
               type="submit"
               disabled={isSaving || !canSave}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-300"
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-gray-300"
             >
               {isSaving ? "Saving…" : isEditing ? "Save changes" : "Save collection receipt"}
             </button>

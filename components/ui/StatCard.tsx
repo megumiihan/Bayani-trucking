@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-type StatCardAccent = "blue" | "green" | "amber" | "slate";
+/** "attention" is the brand-blue call to action, for counts someone needs to work down. */
+type StatCardAccent = "blue" | "green" | "amber" | "slate" | "attention";
 
 interface StatCardProps {
   label: string;
@@ -15,9 +16,9 @@ const accentStyles: Record<
   { ring: string; iconBg: string; iconText: string; value: string }
 > = {
   blue: {
-    ring: "ring-blue-100",
-    iconBg: "bg-blue-100",
-    iconText: "text-blue-700",
+    ring: "ring-brand-100",
+    iconBg: "bg-brand-100",
+    iconText: "text-brand-700",
     value: "text-slate-900",
   },
   green: {
@@ -37,6 +38,12 @@ const accentStyles: Record<
     iconBg: "bg-slate-100",
     iconText: "text-slate-600",
     value: "text-slate-900",
+  },
+  attention: {
+    ring: "ring-brand-300",
+    iconBg: "bg-brand-700",
+    iconText: "text-white",
+    value: "text-brand-700",
   },
 };
 
