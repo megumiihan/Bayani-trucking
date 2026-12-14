@@ -106,7 +106,10 @@ export default function RecordPayoutModal({
               type="number"
               inputMode="decimal"
               min="0.01"
-              step="0.01"
+              // "any", not "0.01": balances come from per-kg/per-head rates and
+              // often carry 3+ decimals (e.g. 12651.027). With step="0.01" the
+              // browser refuses to submit those values.
+              step="any"
               required
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
