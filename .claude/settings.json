@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Bash(npm run db:seed*)",
+      "Bash(npx prisma db seed*)",
+      "Bash(prisma db seed*)",
+      "Bash(npx tsx prisma/seed.ts*)",
+      "Bash(*ALLOW_DESTRUCTIVE_SEED*)",
+      "Bash(npx prisma migrate reset*)",
+      "Bash(prisma migrate reset*)",
+      "Bash(npx prisma migrate dev*)",
+      "Bash(prisma migrate dev*)",
+      "Bash(*--accept-data-loss*)",
+      "Bash(*--force-reset*)",
+      "Bash(supabase db reset*)",
+
+      "Bash(git push* main)",
+      "Bash(git push* main *)",
+      "Bash(git push*:main)",
+      "Bash(git push*:main *)",
+      "Bash(git push*--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push* -f*)",
+      "Bash(git add -f*)",
+      "Bash(git add --force*)",
+      "Bash(git commit*--no-verify*)",
+      "Bash(gh pr merge*)",
+
+      "Bash(vercel --prod*)",
+      "Bash(vercel deploy --prod*)",
+      "Bash(vercel env*)",
+      "Bash(npx vercel*)",
+
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)",
+      "Read(**/.env.production*)",
+      "Read(**/.env.development*)",
+      "Read(**/*credentials*.local.json)",
+      "Read(**/creds*.local.json)",
+      "Edit(**/.env)",
+      "Edit(**/.env.local)",
+      "Edit(**/.env.*.local)"
+    ],
+    "ask": [
+      "Bash(npm run db:push*)",
+      "Bash(npx prisma db push*)",
+      "Bash(npx prisma db execute*)",
+      "Bash(npm run db:rls*)",
+      "Bash(npm run db:storage*)",
+      "Bash(npm run db:clients*)",
+      "Bash(npx tsx scripts/*)",
+      "Bash(*--commit*)",
+
+      "Bash(git push*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)",
+      "Bash(git checkout -- *)",
+      "Bash(git branch -D*)",
+      "Bash(gh pr create*)",
+      "Bash(rm -rf*)",
+
+      "Edit(prisma/schema.prisma)",
+      "Edit(prisma/rls.sql)",
+      "Edit(lib/auth.ts)",
+      "Edit(middleware.ts)",
+      "Edit(.claude/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-bash.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
